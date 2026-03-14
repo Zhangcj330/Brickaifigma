@@ -4,8 +4,9 @@ import { useState, type FormEvent } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
+import { motion } from "motion/react";
 
-const logoImage = "/brick-ai-logo.png";
+const logoImage = "/brickAI_logo_transparent.png";
 const SIDE_ICONS = [
   {
     src: "/Icons/button-comand.png",
@@ -212,44 +213,68 @@ export default function App() {
         <div className="relative mx-auto h-full max-w-[1440px]">
           <div className="absolute left-16 top-56 flex w-36 flex-col justify-center gap-32 2xl:left-24 2xl:top-64 2xl:w-44">
             {SIDE_ICONS.map((icon, index) => (
-              <div
+              <motion.div
                 key={icon.src}
                 className={`relative flex justify-center ${
                   index === 0 ? "translate-x-8 translate-y-2" : "-translate-x-5 translate-y-10"
                 }`}
+                animate={{
+                  y: index === 0 ? [0, -16, 10, 0] : [0, 14, -12, 0],
+                  x: index === 0 ? [0, 12, -8, 0] : [0, -10, 8, 0],
+                  rotate: index === 0 ? [0, 3, -2, 0] : [0, -4, 3, 0],
+                }}
+                transition={{
+                  duration: index === 0 ? 15 : 18,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
               >
-                <div
-                  className={`absolute inset-3 rounded-full bg-gradient-to-br ${icon.tint} opacity-35 blur-3xl`}
-                />
-                <Image
-                  src={icon.src}
-                  alt={icon.alt}
-                  width={icon.width}
-                  height={icon.height}
-                  className={`relative h-auto w-[122px] opacity-35 drop-shadow-[0_10px_18px_rgba(15,23,42,0.06)] 2xl:w-[138px] ${icon.rotate}`}
-                />
-              </div>
+                <motion.div
+                  animate={{ rotate: index === 0 ? [-5, 1, -7, -5] : [5, -1, 7, 5] }}
+                  transition={{ duration: index === 0 ? 17 : 20, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <Image
+                    src={icon.src}
+                    alt={icon.alt}
+                    width={icon.width}
+                    height={icon.height}
+                    className={`relative h-auto w-[122px] opacity-35 drop-shadow-[0_10px_18px_rgba(15,23,42,0.04)] 2xl:w-[138px] ${icon.rotate}`}
+                  />
+                </motion.div>
+              </motion.div>
             ))}
           </div>
           <div className="absolute right-16 top-64 flex w-36 flex-col justify-center gap-32 2xl:right-24 2xl:top-72 2xl:w-44">
             {RIGHT_SIDE_ICONS.map((icon, index) => (
-              <div
+              <motion.div
                 key={icon.src}
                 className={`relative flex justify-center ${
                   index === 0 ? "-translate-x-8 translate-y-6" : "translate-x-5 translate-y-14"
                 }`}
+                animate={{
+                  y: index === 0 ? [0, 18, -10, 0] : [0, -14, 12, 0],
+                  x: index === 0 ? [0, -12, 8, 0] : [0, 10, -8, 0],
+                  rotate: index === 0 ? [0, -3, 2, 0] : [0, 4, -3, 0],
+                }}
+                transition={{
+                  duration: index === 0 ? 16 : 19,
+                  repeat: Infinity,
+                  ease: "easeInOut",
+                }}
               >
-                <div
-                  className={`absolute inset-3 rounded-full bg-gradient-to-br ${icon.tint} opacity-35 blur-3xl`}
-                />
-                <Image
-                  src={icon.src}
-                  alt={icon.alt}
-                  width={icon.width}
-                  height={icon.height}
-                  className={`relative h-auto w-[122px] opacity-35 drop-shadow-[0_10px_18px_rgba(15,23,42,0.06)] 2xl:w-[138px] ${icon.rotate}`}
-                />
-              </div>
+                <motion.div
+                  animate={{ rotate: index === 0 ? [-4, 1, -6, -4] : [4, -1, 6, 4] }}
+                  transition={{ duration: index === 0 ? 18 : 21, repeat: Infinity, ease: "easeInOut" }}
+                >
+                  <Image
+                    src={icon.src}
+                    alt={icon.alt}
+                    width={icon.width}
+                    height={icon.height}
+                    className={`relative h-auto w-[122px] opacity-28 drop-shadow-[0_12px_18px_rgba(15,23,42,0.04)] 2xl:w-[138px] ${icon.rotate}`}
+                  />
+                </motion.div>
+              </motion.div>
             ))}
           </div>
         </div>
@@ -263,7 +288,7 @@ export default function App() {
             <img
               src={logoImage}
               alt="Brick AI logo"
-              className="h-24 w-auto"
+              className="h-28 w-auto"
             />
           </button>
           <div className="flex items-center gap-4 text-sm">
