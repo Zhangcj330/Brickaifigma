@@ -5,7 +5,7 @@ import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Separator } from './ui/separator';
 
-const logoImage = "/brick-ai-logo.png";
+const logoImage = "/brickAI_logo_transparent.png";
 
 type AuthMode = 'signin' | 'signup';
 
@@ -33,11 +33,7 @@ export function AuthPage({ onBack }: AuthPageProps) {
   };
 
   return (
-    <div className="relative min-h-screen overflow-hidden text-gray-900 bg-gradient-to-b from-blue-50 via-white to-emerald-50">
-      {/* Gradient overlay - using aurora variant style */}
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,_rgba(74,95,255,0.08),_transparent_55%),radial-gradient(circle_at_bottom,_rgba(92,255,211,0.08),_transparent_45%)]" />
-      
-      {/* Header */}
+    <>
       <header className="relative z-10 border-b border-gray-200">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <button
@@ -47,7 +43,7 @@ export function AuthPage({ onBack }: AuthPageProps) {
             <img
               src={logoImage}
               alt="Brick AI logo"
-              className="h-24 w-auto"
+              className="h-28 w-auto"
             />
           </button>
           <button
@@ -241,6 +237,6 @@ export function AuthPage({ onBack }: AuthPageProps) {
           </p>
         </div>
       </main>
-    </div>
+    </>
   );
 }

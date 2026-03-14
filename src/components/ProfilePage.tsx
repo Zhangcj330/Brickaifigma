@@ -15,7 +15,7 @@ import { Badge } from './ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Slider } from './ui/slider';
 
-const logoImage = "/brick-ai-logo.png";
+const logoImage = "/brickAI_logo_transparent.png";
 
 interface ProfilePageProps {
   onBack: () => void;
@@ -38,7 +38,7 @@ export function ProfilePage({ onBack }: ProfilePageProps) {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-blue-50 via-white to-emerald-50">
+    <div className="relative z-10 min-h-screen">
       {/* Header */}
       <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
@@ -64,8 +64,9 @@ export function ProfilePage({ onBack }: ProfilePageProps) {
       </header>
 
       {/* Main Content */}
-      <main className="mx-auto max-w-7xl px-6 py-8">
-        <div className="flex gap-8">
+      <main className="relative z-10 mx-auto max-w-7xl px-6 py-8">
+        <div className="rounded-[32px] border border-white/70 bg-white/72 p-6 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.18)] backdrop-blur-xl">
+          <div className="flex gap-8">
           {/* Sidebar Navigation */}
           <aside className="w-64 flex-shrink-0">
             <div className="sticky top-24 space-y-6">
@@ -1224,6 +1225,7 @@ export function ProfilePage({ onBack }: ProfilePageProps) {
                 </Card>
               </>
             )}
+          </div>
           </div>
         </div>
       </main>
