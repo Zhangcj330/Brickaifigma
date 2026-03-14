@@ -57,20 +57,14 @@ export function AuthPage({ onBack }: AuthPageProps) {
       </header>
 
       {/* Main Content */}
-      <main className="relative z-10 flex flex-1 items-center justify-center px-4 py-16">
-        <div className="w-full max-w-md">
+      <main className="relative z-10 flex min-h-[calc(100vh-4rem)] items-center justify-center px-4 py-12">
+        <div className="-translate-y-8 flex w-full max-w-md flex-col items-center sm:-translate-y-10">
           {/* Auth Card */}
-          <div className="rounded-3xl border border-gray-200 bg-white/80 p-8 shadow-[0_20px_70px_-15px_rgba(0,0,0,0.1)] backdrop-blur-xl">
+          <div className="w-full rounded-3xl border border-gray-200 bg-white/80 p-8 shadow-[0_20px_70px_-15px_rgba(0,0,0,0.1)] backdrop-blur-xl">
             {/* Header */}
             <div className="mb-8 text-center">
-              <h1 className="mb-2 text-gray-900">
-                {mode === 'signin' ? 'Welcome back' : 'Welcome to Brick AI'}
-              </h1>
-              <p className="text-sm text-gray-600">
-                {mode === 'signin'
-                  ? 'Sign in to continue your property search'
-                  : 'Start discovering your dream property with AI'}
-              </p>
+              <h1 className="mb-2 text-gray-900">Welcome to Brick AI</h1>
+              <p className="text-sm text-gray-600">help Australians find the right home</p>
             </div>
 
             {/* Form */}
