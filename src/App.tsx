@@ -1,11 +1,10 @@
-import { useState } from "react";
+"use client";
+
+import { useState, type FormEvent } from "react";
+import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
-import logoImage from "figma:asset/779211cf21518e8617b11ebf5f3cab81d77ce824.png";
-import { AuthPage } from "./components/AuthPage";
-import { ChatInterface } from "./components/ChatInterface";
-import { ProfilePage } from "./components/ProfilePage";
-import { DesignSystem } from "./components/DesignSystem";
-import { SwipeablePropertyCards } from "./components/SwipeablePropertyCards";
+
+const logoImage = "/brick-ai-logo.png";
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -127,10 +126,8 @@ const VARIANTS: Record<string, VariantConfig> = {
 };
 
 export default function App() {
+  const router = useRouter();
   const [message, setMessage] = useState("");
-  const [currentView, setCurrentView] = useState<
-    "home" | "chat" | "auth" | "profile" | "design" | "swipe"
-  >("home");
   const [variantKey] = useState<keyof typeof VARIANTS>(() => {
     const keys = Object.keys(VARIANTS) as Array<
       keyof typeof VARIANTS
@@ -140,56 +137,34 @@ export default function App() {
   });
   const activeVariant = VARIANTS[variantKey];
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     if (!message.trim()) return;
-    // Simulate navigation to chat
-    setCurrentView("chat");
-    console.log("Navigating to chat with message:", message);
+    router.push(`/chat?message=${encodeURIComponent(message.trim())}`);
   };
 
   const navigateToChat = () => {
-    setCurrentView("chat");
+    router.push("/chat");
   };
 
   const navigateToAuth = () => {
-    setCurrentView("auth");
+    router.push("/auth");
   };
 
   const navigateHome = () => {
-    setCurrentView("home");
+    router.push("/");
   };
 
   const navigateToProfile = () => {
-    setCurrentView("profile");
+    router.push("/profile");
   };
 
   const navigateToDesign = () => {
-    setCurrentView("design");
+    router.push("/design");
   };
 
   const navigateToSwipe = () => {
-    setCurrentView("swipe");
-  };
-
-  if (currentView === "auth") {
-    return <AuthPage onBack={navigateHome} />;
-  }
-
-  if (currentView === "profile") {
-    return <ProfilePage onBack={navigateHome} />;
-  }
-
-  if (currentView === "design") {
-    return <DesignSystem onBack={navigateHome} />;
-  }
-
-  if (currentView === "swipe") {
-    return <SwipeablePropertyCards onBack={navigateHome} />;
-  }
-
-  if (currentView === "chat") {
-    return <ChatInterface onBack={navigateHome} initialMessage={message} />;
+    router.push("/swipe");
   }
 
   return (

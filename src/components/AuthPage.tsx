@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, type FormEvent } from 'react';
 import { Eye, EyeOff, Mail, Lock, User, ArrowLeft } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Separator } from './ui/separator';
-import logoImage from 'figma:asset/779211cf21518e8617b11ebf5f3cab81d77ce824.png';
+
+const logoImage = "/brick-ai-logo.png";
 
 type AuthMode = 'signin' | 'signup';
 
@@ -22,7 +23,7 @@ export function AuthPage({ onBack }: AuthPageProps) {
     lastName: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
     console.log('Auth submit:', mode, formData);
   };

@@ -14,7 +14,8 @@ import { Separator } from './ui/separator';
 import { Badge } from './ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Slider } from './ui/slider';
-import logoImage from 'figma:asset/779211cf21518e8617b11ebf5f3cab81d77ce824.png';
+
+const logoImage = "/brick-ai-logo.png";
 
 interface ProfilePageProps {
   onBack: () => void;

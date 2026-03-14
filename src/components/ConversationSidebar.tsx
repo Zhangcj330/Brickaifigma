@@ -7,7 +7,8 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from './ui/dropdown-menu';
-import logoImage from 'figma:asset/779211cf21518e8617b11ebf5f3cab81d77ce824.png';
+
+const logoImage = "/brick-ai-logo.png";
 
 export interface Conversation {
   id: string;

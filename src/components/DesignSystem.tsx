@@ -8,10 +8,23 @@ interface DesignSystemProps {
   onBack: () => void;
 }
 
+type ColorToken = {
+  name: string;
+  value: string;
+  text: string;
+  border?: boolean;
+  description?: string;
+};
+
+type ColorGroup = {
+  category: string;
+  colors: ColorToken[];
+};
+
 export function DesignSystem({ onBack }: DesignSystemProps) {
   const [activeTab, setActiveTab] = useState<'colors' | 'typography' | 'components' | 'spacing' | 'gradients'>('colors');
 
-  const colorTokens = [
+  const colorTokens: ColorGroup[] = [
     {
       category: '主色调 (Primary)',
       colors: [
