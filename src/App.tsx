@@ -1,10 +1,48 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Send } from "lucide-react";
 
 const logoImage = "/brick-ai-logo.png";
+const SIDE_ICONS = [
+  {
+    src: "/Icons/button-comand.png",
+    alt: "Command key",
+    width: 96,
+    height: 88,
+    rotate: "-rotate-6",
+    tint: "from-white/90 to-white/40",
+  },
+  {
+    src: "/Icons/button-enter.png",
+    alt: "Enter key",
+    width: 98,
+    height: 88,
+    rotate: "rotate-6",
+    tint: "from-white/95 to-blue-50/40",
+  },
+] as const;
+
+const RIGHT_SIDE_ICONS = [
+  {
+    src: "/Icons/button-up-active.png",
+    alt: "Up key",
+    width: 92,
+    height: 84,
+    rotate: "-rotate-5",
+    tint: "from-cyan-50/90 to-white/40",
+  },
+  {
+    src: "/Icons/button-down.png",
+    alt: "Down key",
+    width: 92,
+    height: 84,
+    rotate: "rotate-5",
+    tint: "from-emerald-50/90 to-white/40",
+  },
+] as const;
 
 type ChatMessage = {
   role: "user" | "assistant";
@@ -159,13 +197,9 @@ export default function App() {
     router.push("/profile");
   };
 
-  const navigateToDesign = () => {
-    router.push("/design");
-  };
-
   const navigateToSwipe = () => {
     router.push("/swipe");
-  }
+  };
 
   return (
     <div
@@ -174,6 +208,52 @@ export default function App() {
       <div
         className={`pointer-events-none absolute inset-0 ${activeVariant.background.overlay}`}
       />
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-0 hidden h-[1080px] xl:block">
+        <div className="relative mx-auto h-full max-w-[1440px]">
+          <div className="absolute left-16 top-56 flex w-36 flex-col justify-center gap-32 2xl:left-24 2xl:top-64 2xl:w-44">
+            {SIDE_ICONS.map((icon, index) => (
+              <div
+                key={icon.src}
+                className={`relative flex justify-center ${
+                  index === 0 ? "translate-x-8 translate-y-2" : "-translate-x-5 translate-y-10"
+                }`}
+              >
+                <div
+                  className={`absolute inset-3 rounded-full bg-gradient-to-br ${icon.tint} opacity-35 blur-3xl`}
+                />
+                <Image
+                  src={icon.src}
+                  alt={icon.alt}
+                  width={icon.width}
+                  height={icon.height}
+                  className={`relative h-auto w-[122px] opacity-35 drop-shadow-[0_10px_18px_rgba(15,23,42,0.06)] 2xl:w-[138px] ${icon.rotate}`}
+                />
+              </div>
+            ))}
+          </div>
+          <div className="absolute right-16 top-64 flex w-36 flex-col justify-center gap-32 2xl:right-24 2xl:top-72 2xl:w-44">
+            {RIGHT_SIDE_ICONS.map((icon, index) => (
+              <div
+                key={icon.src}
+                className={`relative flex justify-center ${
+                  index === 0 ? "-translate-x-8 translate-y-6" : "translate-x-5 translate-y-14"
+                }`}
+              >
+                <div
+                  className={`absolute inset-3 rounded-full bg-gradient-to-br ${icon.tint} opacity-35 blur-3xl`}
+                />
+                <Image
+                  src={icon.src}
+                  alt={icon.alt}
+                  width={icon.width}
+                  height={icon.height}
+                  className={`relative h-auto w-[122px] opacity-35 drop-shadow-[0_10px_18px_rgba(15,23,42,0.06)] 2xl:w-[138px] ${icon.rotate}`}
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
       <header className="relative z-10 border-b border-gray-200">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
           <button
@@ -204,12 +284,6 @@ export default function App() {
               className="rounded-full border border-gray-300 px-4 py-1.5 text-gray-700 transition hover:border-gray-400 hover:text-gray-900"
             >
               Profile
-            </button>
-            <button
-              onClick={navigateToDesign}
-              className="rounded-full border border-gray-300 px-4 py-1.5 text-gray-700 transition hover:border-gray-400 hover:text-gray-900"
-            >
-              Design System
             </button>
             <button
               onClick={navigateToChat}
@@ -314,12 +388,6 @@ export default function App() {
               className="hover:text-gray-700 transition"
             >
               Swipe Mode
-            </button>
-            <button
-              onClick={navigateToDesign}
-              className="hover:text-gray-700 transition"
-            >
-              Design System
             </button>
             <button
               onClick={navigateToChat}
