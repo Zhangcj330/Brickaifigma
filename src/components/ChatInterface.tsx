@@ -4,6 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { DM_Sans } from "next/font/google";
 import { ArrowLeft, Mic, Plus, Send } from "lucide-react";
+import { ChatSuggestions } from "./ChatSuggestions";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -16,12 +17,6 @@ interface Message {
   content: string;
   timestamp: string;
 }
-
-const SUGGESTIONS = [
-  "What can I ask you to do?",
-  "Which suburbs match my budget and commute?",
-  "What projects should I be concerned about right now?",
-];
 
 interface ChatInterfaceProps {
   onBack: () => void;
@@ -55,22 +50,7 @@ function LandingChatComposer({
   return (
     <div>
       {showSuggestions ? (
-        <div className="mb-5">
-          <p className="mb-2 text-[10px] uppercase tracking-[0.3em] text-gray-500">
-            Suggestions on what to ask our AI
-          </p>
-          <div className="flex max-w-3xl flex-wrap gap-2">
-            {SUGGESTIONS.map((prompt) => (
-              <button
-                key={prompt}
-                onClick={() => onSuggestionClick(prompt)}
-                className="rounded-full border border-gray-200 bg-white/70 px-3 py-1.5 text-left text-[13px] leading-5 text-[#160211] shadow-[0_10px_30px_-28px_rgba(22,2,17,0.16)] backdrop-blur-sm transition hover:border-gray-300 hover:bg-white"
-              >
-                {prompt}
-              </button>
-            ))}
-          </div>
-        </div>
+        <ChatSuggestions onSuggestionClick={onSuggestionClick} />
       ) : null}
 
       <form
@@ -145,32 +125,62 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputMessage, setInputMessage] = useState("");
   const [isAtBottom, setIsAtBottom] = useState(true);
+  const [composerHeight, setComposerHeight] = useState(220);
   const scrollRef = useRef<HTMLDivElement>(null);
-  const bottomSentinelRef = useRef<HTMLDivElement>(null);
+  const composerShellRef = useRef<HTMLDivElement>(null);
   const hasBootstrappedInitialMessage = useRef(false);
   const shouldAutoScrollRef = useRef(true);
 
+  const syncBottomState = () => {
+    const scrollContainer = scrollRef.current;
+    if (!scrollContainer) return true;
+
+    const distanceFromBottom =
+      scrollContainer.scrollHeight -
+      scrollContainer.clientHeight -
+      scrollContainer.scrollTop;
+    const atBottom = distanceFromBottom <= 24;
+
+    setIsAtBottom(atBottom);
+    shouldAutoScrollRef.current = atBottom;
+
+    return atBottom;
+  };
+
   useEffect(() => {
     const scrollContainer = scrollRef.current;
-    const bottomSentinel = bottomSentinelRef.current;
-    if (!scrollContainer || !bottomSentinel) return;
+    if (!scrollContainer) return;
 
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        const atBottom = entry.isIntersecting;
-        setIsAtBottom(atBottom);
-        shouldAutoScrollRef.current = atBottom;
-      },
-      {
-        root: scrollContainer,
-        threshold: 1,
-      },
-    );
+    const handleScroll = () => {
+      syncBottomState();
+    };
 
-    observer.observe(bottomSentinel);
+    syncBottomState();
+    scrollContainer.addEventListener("scroll", handleScroll, { passive: true });
+
+    return () => {
+      scrollContainer.removeEventListener("scroll", handleScroll);
+    };
+  }, [messages.length]);
+
+  useEffect(() => {
+    const composerShell = composerShellRef.current;
+    if (!composerShell) return;
+
+    const updateComposerHeight = () => {
+      setComposerHeight(composerShell.getBoundingClientRect().height);
+    };
+
+    updateComposerHeight();
+
+    const observer = new ResizeObserver(() => {
+      updateComposerHeight();
+    });
+
+    observer.observe(composerShell);
 
     return () => observer.disconnect();
-  }, [messages]);
+  }, [messages.length, inputMessage, isAtBottom]);
 
   useLayoutEffect(() => {
     if (!shouldAutoScrollRef.current) return;
@@ -179,12 +189,19 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
     if (!scrollContainer) return;
 
     requestAnimationFrame(() => {
-      scrollContainer.scrollTo({
-        top: scrollContainer.scrollHeight,
-        behavior: "smooth",
+      const targetTop = Math.max(
+        0,
+        scrollContainer.scrollHeight - scrollContainer.clientHeight,
+      );
+
+      scrollContainer.scrollTop = targetTop;
+
+      requestAnimationFrame(() => {
+        scrollContainer.scrollTop = targetTop;
       });
+      syncBottomState();
     });
-  }, [messages]);
+  }, [messages.length]);
 
   useEffect(() => {
     if (!initialMessage || hasBootstrappedInitialMessage.current) {
@@ -224,13 +241,15 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
   };
 
   const isEmptyState = messages.length === 0;
-  const showSuggestions = isEmptyState || isAtBottom;
+  const hasDraftMessage = inputMessage.trim().length > 0;
+  const showSuggestions = !hasDraftMessage && (isEmptyState || isAtBottom);
+  const messageViewportPadding = composerHeight + 24;
 
   return (
     <div
-      className={`${dmSans.className} min-h-screen bg-gradient-to-b from-blue-50 via-white to-emerald-50 px-4 py-4 text-[#160211] md:px-6 md:py-6`}
+      className={`${dmSans.className} h-screen overflow-hidden bg-gradient-to-b from-blue-50 via-white to-emerald-50 text-[#160211]`}
     >
-      <div className="mx-auto flex min-h-[calc(100vh-2rem)] w-full max-w-[1280px] flex-col md:min-h-[832px]">
+      <div className="mx-auto flex h-full w-full flex-col overflow-hidden">
         <div className="flex items-center justify-between px-5 py-5 md:px-7">
           <button
             onClick={onBack}
@@ -244,7 +263,7 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
           </div>
         </div>
 
-        <div className="relative flex flex-1 flex-col overflow-hidden px-5 pb-5 md:px-7 md:pb-7">
+        <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden px-5 pb-5 md:px-7 md:pb-7">
           <div className="pointer-events-none absolute bottom-10 left-1/2 h-[414px] w-[414px] -translate-x-[65%] rounded-full bg-[#b9b9b9]/55 blur-[250px]" />
           <div className="pointer-events-none absolute bottom-28 left-1/2 h-[280px] w-[280px] translate-x-[28%] rounded-full bg-[#aaaaaa]/50 blur-[150px]" />
 
@@ -264,34 +283,38 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
               </div>
             </div>
           ) : (
-            <div className="relative mx-auto flex w-full max-w-3xl flex-1 flex-col pb-[240px] md:pb-[260px]">
-              <div className="mb-6 inline-flex items-center self-center rounded-full border border-gray-200 bg-white/60 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.3em] text-gray-600 backdrop-blur-sm">
-                Australian Property Intelligence
-              </div>
+            <div className="relative flex min-h-0 flex-1 flex-col">
               <div
                 ref={scrollRef}
-                className="flex-1 overflow-y-auto px-2 py-2 md:px-0"
+                className="min-h-0 flex-1 overflow-y-auto pr-2 md:pr-3"
               >
-                <div className="flex flex-col gap-4">
-                  {messages.map((message) => (
-                    <div
-                      key={message.id}
-                      className={`flex ${
-                        message.role === "user" ? "justify-end" : "justify-start"
-                      }`}
-                    >
+                <div className="mx-auto flex w-full max-w-3xl flex-col">
+                  <div className="mb-6 inline-flex items-center self-center rounded-full border border-gray-200 bg-white/60 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.3em] text-gray-600 backdrop-blur-sm">
+                    Australian Property Intelligence
+                  </div>
+                  <div
+                    className="flex flex-col gap-4 px-2 py-2 md:px-0"
+                    style={{ paddingBottom: `${messageViewportPadding}px` }}
+                  >
+                    {messages.map((message) => (
                       <div
-                        className={`max-w-[80%] rounded-2xl border px-4 py-3 text-sm leading-6 sm:text-base ${
-                          message.role === "user"
-                            ? "border-gray-900 bg-gray-900 text-white"
-                            : "border-gray-200 bg-gray-50 text-[#160211]"
+                        key={message.id}
+                        className={`flex ${
+                          message.role === "user" ? "justify-end" : "justify-start"
                         }`}
                       >
-                        {message.content}
+                        <div
+                          className={`max-w-[80%] rounded-2xl border px-4 py-3 text-sm leading-6 sm:text-base ${
+                            message.role === "user"
+                              ? "border-gray-900 bg-gray-900 text-white"
+                              : "border-gray-200 bg-gray-50 text-[#160211]"
+                          }`}
+                        >
+                          {message.content}
+                        </div>
                       </div>
-                    </div>
-                  ))}
-                  <div ref={bottomSentinelRef} className="h-px w-full" />
+                    ))}
+                  </div>
                 </div>
               </div>
             </div>
@@ -301,7 +324,10 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
       </div>
 
       <div className="pointer-events-none fixed inset-x-0 bottom-0 z-30 flex justify-center px-4 pb-4 md:px-6 md:pb-6">
-        <div className="pointer-events-auto w-full max-w-3xl">
+        <div
+          ref={composerShellRef}
+          className="pointer-events-auto w-full max-w-3xl"
+        >
           <LandingChatComposer
             showSuggestions={showSuggestions}
             inputMessage={inputMessage}
