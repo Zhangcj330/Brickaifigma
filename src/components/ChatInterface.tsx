@@ -24,17 +24,13 @@ interface ChatInterfaceProps {
 }
 
 function LandingChatComposer({
-  showSuggestions,
   inputMessage,
   onInputChange,
   onSubmit,
-  onSuggestionClick,
 }: {
-  showSuggestions: boolean;
   inputMessage: string;
   onInputChange: (value: string) => void;
   onSubmit: () => void;
-  onSuggestionClick: (prompt: string) => void;
 }) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -49,10 +45,6 @@ function LandingChatComposer({
 
   return (
     <div>
-      {showSuggestions ? (
-        <ChatSuggestions onSuggestionClick={onSuggestionClick} />
-      ) : null}
-
       <form
         onSubmit={(event) => {
           event.preventDefault();
@@ -129,7 +121,12 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
   const scrollRef = useRef<HTMLDivElement>(null);
   const composerShellRef = useRef<HTMLDivElement>(null);
   const hasBootstrappedInitialMessage = useRef(false);
+  const previousComposerHeightRef = useRef(220);
   const shouldAutoScrollRef = useRef(true);
+  const isEmptyState = messages.length === 0;
+  const hasDraftMessage = inputMessage.trim().length > 0;
+  const showSuggestions = !hasDraftMessage && (isEmptyState || isAtBottom);
+  const composerOffset = composerHeight + 24;
 
   const syncBottomState = () => {
     const scrollContainer = scrollRef.current;
@@ -139,7 +136,7 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
       scrollContainer.scrollHeight -
       scrollContainer.clientHeight -
       scrollContainer.scrollTop;
-    const atBottom = distanceFromBottom <= 24;
+    const atBottom = distanceFromBottom <= 4;
 
     setIsAtBottom(atBottom);
     shouldAutoScrollRef.current = atBottom;
@@ -181,6 +178,18 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
 
     return () => observer.disconnect();
   }, [messages.length, inputMessage, isAtBottom]);
+
+  useLayoutEffect(() => {
+    const scrollContainer = scrollRef.current;
+    const previousComposerHeight = previousComposerHeightRef.current;
+    const composerHeightDelta = composerHeight - previousComposerHeight;
+
+    if (scrollContainer && messages.length > 0 && showSuggestions && composerHeightDelta > 0) {
+      scrollContainer.scrollTop += composerHeightDelta;
+    }
+
+    previousComposerHeightRef.current = composerHeight;
+  }, [composerHeight, messages.length, showSuggestions]);
 
   useLayoutEffect(() => {
     if (!shouldAutoScrollRef.current) return;
@@ -240,11 +249,6 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
     }, 700);
   };
 
-  const isEmptyState = messages.length === 0;
-  const hasDraftMessage = inputMessage.trim().length > 0;
-  const showSuggestions = !hasDraftMessage && (isEmptyState || isAtBottom);
-  const messageViewportPadding = composerHeight + 24;
-
   return (
     <div
       className={`${dmSans.className} h-screen overflow-hidden bg-gradient-to-b from-blue-50 via-white to-emerald-50 text-[#160211]`}
@@ -268,22 +272,28 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
           <div className="pointer-events-none absolute bottom-28 left-1/2 h-[280px] w-[280px] translate-x-[28%] rounded-full bg-[#aaaaaa]/50 blur-[150px]" />
 
           {isEmptyState ? (
-            <div className="relative flex flex-1 flex-col items-center justify-center">
-              <div className="flex w-full max-w-[409px] flex-col items-center gap-12 text-center">
+            <div
+              className="relative flex min-h-0 flex-1 flex-col items-center justify-center transition-[padding-bottom] duration-200 ease-out"
+              style={{ paddingBottom: `${composerOffset}px` }}
+            >
+              <div className="flex w-full max-w-[460px] flex-col items-center gap-5 text-center">
                 <Image
                   src="/brickAI_logo_mark_transparent.png"
                   alt="Brick AI mark"
-                  width={36}
-                  height={38}
-                  className="h-[37.83px] w-auto"
+                  width={72}
+                  height={76}
+                  className="h-[75.66px] w-auto"
                 />
-                <h1 className="text-2xl font-normal leading-[31px] text-[#160211]">
+                <h1 className="text-2xl font-normal leading-[31px] text-[#160211]/70">
                   Help Australians find the right home
                 </h1>
               </div>
             </div>
           ) : (
-            <div className="relative flex min-h-0 flex-1 flex-col">
+            <div
+              className="relative flex min-h-0 flex-1 flex-col transition-[padding-bottom] duration-200 ease-out"
+              style={{ paddingBottom: `${composerOffset}px` }}
+            >
               <div
                 ref={scrollRef}
                 className="min-h-0 flex-1 overflow-y-auto pr-2 md:pr-3"
@@ -294,7 +304,6 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
                   </div>
                   <div
                     className="flex flex-col gap-4 px-2 py-2 md:px-0"
-                    style={{ paddingBottom: `${messageViewportPadding}px` }}
                   >
                     {messages.map((message) => (
                       <div
@@ -328,12 +337,14 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
           ref={composerShellRef}
           className="pointer-events-auto w-full max-w-3xl"
         >
+          <ChatSuggestions
+            isOpen={showSuggestions}
+            onSuggestionClick={handleSendMessage}
+          />
           <LandingChatComposer
-            showSuggestions={showSuggestions}
             inputMessage={inputMessage}
             onInputChange={setInputMessage}
             onSubmit={() => handleSendMessage()}
-            onSuggestionClick={handleSendMessage}
           />
         </div>
       </div>
