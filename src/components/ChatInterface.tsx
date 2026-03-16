@@ -3,8 +3,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { DM_Sans } from "next/font/google";
-import { ArrowLeft, Mic, Plus, Send } from "lucide-react";
+import { Mic, Plus, Send } from "lucide-react";
 import { ChatSuggestions } from "./ChatSuggestions";
+import { AppNavigator } from "./AppNavigator";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -19,7 +20,6 @@ interface Message {
 }
 
 interface ChatInterfaceProps {
-  onBack: () => void;
   initialMessage?: string;
 }
 
@@ -113,7 +113,7 @@ function LandingChatComposer({
   );
 }
 
-export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
+export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [inputMessage, setInputMessage] = useState("");
   const [isAtBottom, setIsAtBottom] = useState(true);
@@ -254,17 +254,14 @@ export function ChatInterface({ onBack, initialMessage }: ChatInterfaceProps) {
       className={`${dmSans.className} h-screen overflow-hidden bg-gradient-to-b from-blue-50 via-white to-emerald-50 text-[#160211]`}
     >
       <div className="mx-auto flex h-full w-full flex-col overflow-hidden">
-        <div className="flex items-center justify-between px-5 py-5 md:px-7">
-          <button
-            onClick={onBack}
-            className="inline-flex items-center gap-2 rounded-full border border-[#160211]/10 bg-white px-4 py-2 text-sm text-[#160211] transition hover:border-[#160211]/20"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back
-          </button>
-          <div className="text-xs uppercase tracking-[0.3em] text-[#160211]/45">
-            Brick AI Chat
-          </div>
+        <div className="px-4 py-5 md:px-7">
+          <AppNavigator
+            rightSlot={
+              <div className="hidden rounded-full border border-[#160211]/10 bg-white px-4 py-2 text-xs uppercase tracking-[0.2em] text-[#160211]/50 shadow-[0_16px_50px_-30px_rgba(15,23,42,0.35)] sm:inline-flex">
+                Chat
+              </div>
+            }
+          />
         </div>
 
         <div className="relative flex min-h-0 flex-1 flex-col overflow-hidden px-5 pb-5 md:px-7 md:pb-7">

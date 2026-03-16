@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { ChatInterface } from "@/src/components/ChatInterface";
 
 interface ChatRoutePageProps {
@@ -8,12 +7,5 @@ interface ChatRoutePageProps {
 }
 
 export function ChatRoutePage({ initialMessage }: ChatRoutePageProps) {
-  const router = useRouter();
-
-  return (
-    <ChatInterface
-      onBack={() => router.push("/")}
-      initialMessage={initialMessage}
-    />
-  );
+  return <ChatInterface initialMessage={initialMessage} />;
 }
