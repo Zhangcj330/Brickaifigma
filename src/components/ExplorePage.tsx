@@ -386,7 +386,7 @@ export function ExplorePage() {
                 </p>
               </div>
               <Badge className="rounded-full border border-gray-200 bg-white/80 px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-gray-500 hover:bg-white/80">
-                {activeFilter}
+                Resume serious mode
               </Badge>
             </div>
 
@@ -594,6 +594,9 @@ export function ExplorePage() {
                   </div>
                   <p className="mt-2 text-sm leading-6 text-gray-600">
                     Keep browsing, but with clearer reasons for why each property deserves attention.
+                  </p>
+                  <p className="mt-2 text-xs uppercase tracking-[0.24em] text-gray-400">
+                    {activeFilter}: {FILTER_DESCRIPTIONS[activeFilter]}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
