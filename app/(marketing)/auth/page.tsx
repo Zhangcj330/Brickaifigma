@@ -9,7 +9,7 @@ export default function AuthRoutePage() {
   return (
     <AuthPage
       onBack={() => router.push("/")}
-      onSuccess={() => router.push("/explore")}
+      onSuccess={() => router.push("/dashboard")}
     />
   );
 }

@@ -6,15 +6,22 @@ type WorkspacePageProps = {
   params: Promise<{
     propertyId: string;
   }>;
+  searchParams: Promise<{
+    message?: string;
+  }>;
 };
 
-export default async function WorkspacePage({ params }: WorkspacePageProps) {
+export default async function WorkspacePage({
+  params,
+  searchParams,
+}: WorkspacePageProps) {
   const { propertyId } = await params;
+  const { message } = await searchParams;
   const property = findProperty(propertyId);
 
   if (!property) {
     notFound();
   }
 
-  return <PropertyWorkspacePage property={property} />;
+  return <PropertyWorkspacePage property={property} initialMessage={message} />;
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
@@ -112,9 +112,13 @@ function buildWorkspaceAnswer(property: ExploreProperty, prompt: string): Worksp
 
 interface PropertyWorkspacePageProps {
   property: ExploreProperty;
+  initialMessage?: string;
 }
 
-export function PropertyWorkspacePage({ property }: PropertyWorkspacePageProps) {
+export function PropertyWorkspacePage({
+  property,
+  initialMessage,
+}: PropertyWorkspacePageProps) {
   const [messages, setMessages] = useState<WorkspaceMessage[]>([
     {
       id: "assistant-initial",
@@ -137,6 +141,7 @@ export function PropertyWorkspacePage({ property }: PropertyWorkspacePageProps) 
     },
   ]);
   const [input, setInput] = useState("");
+  const bootstrappedInitialMessage = useRef(false);
 
   const latestAnswer = useMemo(
     () => [...messages].reverse().find((message) => message.answer)?.answer ?? null,
@@ -172,6 +177,15 @@ export function PropertyWorkspacePage({ property }: PropertyWorkspacePageProps) 
     setMessages((prev) => [...prev, userMessage, assistantMessage]);
     setInput("");
   };
+
+  useEffect(() => {
+    if (!initialMessage || bootstrappedInitialMessage.current) {
+      return;
+    }
+
+    bootstrappedInitialMessage.current = true;
+    handleSend(initialMessage);
+  }, [initialMessage]);
 
   return (
     <div className="relative z-10 min-h-screen">

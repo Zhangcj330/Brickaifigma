@@ -22,6 +22,10 @@ export default function App() {
     router.push("/chat");
   };
 
+  const navigateToDashboard = () => {
+    router.push("/dashboard");
+  };
+
   const navigateToAuth = () => {
     router.push("/auth");
   };
@@ -58,6 +62,12 @@ export default function App() {
               className="rounded-full border border-gray-300 px-4 py-1.5 text-gray-700 transition hover:border-gray-400 hover:text-gray-900"
             >
               Sign in
+            </button>
+            <button
+              onClick={navigateToDashboard}
+              className="rounded-full border border-gray-300 px-4 py-1.5 text-gray-700 transition hover:border-gray-400 hover:text-gray-900"
+            >
+              Dashboard
             </button>
             <button
               onClick={navigateToSwipe}
