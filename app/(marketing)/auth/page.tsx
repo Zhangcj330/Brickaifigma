@@ -6,5 +6,10 @@ import { AuthPage } from "@/src/components/AuthPage";
 export default function AuthRoutePage() {
   const router = useRouter();
 
-  return <AuthPage onBack={() => router.push("/")} />;
+  return (
+    <AuthPage
+      onBack={() => router.push("/")}
+      onSuccess={() => router.push("/explore")}
+    />
+  );
 }

@@ -37,7 +37,7 @@ export function AppNavigator({ rightSlot }: AppNavigatorProps) {
         {NAV_ITEMS.map((item) => {
           const isActive =
             item.href === "/explore"
-              ? pathname === item.href
+              ? pathname === item.href || pathname.startsWith("/report/")
               : pathname.startsWith(item.href);
 
           return (
