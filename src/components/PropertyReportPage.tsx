@@ -15,30 +15,10 @@ import {
   type ExploreProperty,
   VERDICT_STYLES,
 } from "@/src/data/property-feed";
-
-function getReportChecks(property: ExploreProperty) {
-  if (property.verdictTone === "positive") {
-    return [
-      "Verify the building and strata history so the low-friction story is real.",
-      "Check recent comparable sales to confirm the guide still feels disciplined.",
-      "Review transport, street noise, and day-to-day livability against your actual routine.",
-    ];
-  }
-
-  return [
-    "Pressure-test the premium to make sure the emotional pull is not hiding a weak value case.",
-    "Review comparable sales and time-on-market to see where conviction should rise or fall.",
-    "Use suburb and street context to identify what still feels uncertain before you go further.",
-  ];
-}
-
-function getBiggestCaution(property: ExploreProperty) {
-  if (property.verdictTone === "positive") {
-    return "The overall fit looks strong, but the report still needs a reality check on hidden friction and pricing discipline.";
-  }
-
-  return "This property has real upside, but the current signal is not strong enough to skip a more careful value and risk review.";
-}
+import {
+  getBiggestCaution,
+  getReportChecks,
+} from "@/src/data/property-report-support";
 
 interface PropertyReportPageProps {
   property: ExploreProperty;
@@ -148,14 +128,24 @@ export function PropertyReportPage({ property }: PropertyReportPageProps) {
                   asChild
                   className="rounded-full bg-gray-950 text-white hover:bg-gray-800"
                 >
+                  <Link href={`/workspace/${property.id}`}>
+                    Open workspace
+                    <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </Button>
+                <Button
+                  asChild
+                  variant="outline"
+                  className="rounded-full border-gray-300"
+                >
                   <Link href={`/chat?message=${encodeURIComponent(chatPrompt)}`}>
                     Ask Brick AI
                     <MessageCircle className="h-4 w-4" />
                   </Link>
                 </Button>
                 <Button
-                  variant="outline"
                   className="rounded-full border-gray-300"
+                  variant="outline"
                 >
                   <Heart className="h-4 w-4" />
                   Save
