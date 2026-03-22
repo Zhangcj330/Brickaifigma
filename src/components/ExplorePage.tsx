@@ -8,9 +8,7 @@ import {
   MapPin,
   MessageCircle,
   Search,
-  ShieldCheck,
   Sparkles,
-  TrainFront,
   TrendingUp,
 } from "lucide-react";
 import { AppNavigator } from "@/src/components/AppNavigator";
@@ -222,34 +220,6 @@ const FILTER_DESCRIPTIONS = {
   "Near transit": "Favouring rail, tram, and low-friction daily movement.",
 } as const;
 
-const MARKET_SIGNALS = [
-  {
-    icon: Sparkles,
-    label: "AI shortlist",
-    value: "18 homes",
-    note: "Ranked to your current preferences rather than generic listing popularity.",
-  },
-  {
-    icon: TrainFront,
-    label: "Transit fit",
-    value: "7 strong matches",
-    note: "Commute-aware picks stay visible when they actually improve day-to-day life.",
-  },
-  {
-    icon: ShieldCheck,
-    label: "Lower-friction picks",
-    value: "5 homes",
-    note: "Cleaner maintenance and risk profiles for buyers who want fewer surprises.",
-  },
-] as const;
-
-const ASK_BRICK_PROMPTS = [
-  "Summarize this suburb for me",
-  "Explain what makes this property a fit",
-  "What should I verify next?",
-  "Help me compare commute and price tradeoffs",
-] as const;
-
 const RECENT_MEMORY = [
   {
     label: "Saved",
@@ -300,13 +270,7 @@ export function ExplorePage() {
   const [savedIds, setSavedIds] = useState<string[]>(["4"]);
   const [selectedProperty, setSelectedProperty] =
     useState<ExploreProperty | null>(null);
-  const [currentPropertyId, setCurrentPropertyId] = useState("4");
   const [addressQuery, setAddressQuery] = useState("");
-
-  const currentProperty = useMemo(
-    () => findProperty(currentPropertyId) ?? EXPLORE_PROPERTIES[0],
-    [currentPropertyId],
-  );
 
   const filteredSuggestions = useMemo(() => {
     if (!addressQuery.trim()) {
@@ -338,16 +302,11 @@ export function ExplorePage() {
   };
 
   const openProperty = (property: ExploreProperty) => {
-    setCurrentPropertyId(property.id);
     setSelectedProperty(property);
   };
 
   const askBrickAI = (prompt: string) => {
-    const message = currentProperty
-      ? `${prompt} for ${currentProperty.address}, ${currentProperty.suburb}.`
-      : prompt;
-
-    router.push(`/chat?message=${encodeURIComponent(message)}`);
+    router.push(`/chat?message=${encodeURIComponent(prompt)}`);
   };
 
   return (
@@ -382,11 +341,11 @@ export function ExplorePage() {
                   What property do you want to judge?
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-600 md:text-base">
-                  Search an exact address or jump back into a property you are already treating seriously.
+                  Search an exact address or suburb, then jump into a deeper review when you find the right candidate.
                 </p>
               </div>
               <Badge className="rounded-full border border-gray-200 bg-white/80 px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-gray-500 hover:bg-white/80">
-                Resume serious mode
+                Browse and resume
               </Badge>
             </div>
 
@@ -426,198 +385,38 @@ export function ExplorePage() {
             </div>
           </section>
 
-          <section className="mt-6 grid gap-6 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
-            <article className="rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                    Current serious property
-                  </div>
-                  <h2 className="mt-3 text-3xl tracking-tight text-gray-950">
-                    {currentProperty.address}
-                  </h2>
-                  <p className="mt-1 text-sm text-gray-500">{currentProperty.suburb}</p>
-                </div>
-                <div
-                  className={`rounded-full border px-3 py-1.5 text-xs font-medium ${VERDICT_STYLES[currentProperty.verdictTone].chip}`}
-                >
-                  {currentProperty.verdict}
-                </div>
-              </div>
-
-              <p className="mt-5 max-w-2xl text-base leading-7 text-gray-800">
-                {currentProperty.reason}
-              </p>
-
-              <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2 text-sm text-gray-600">
-                <span className="font-medium text-gray-950">{currentProperty.price}</span>
-                <span>{currentProperty.propertyType}</span>
-                <span>{currentProperty.bedrooms} bed</span>
-                <span>{currentProperty.recommendation}</span>
-              </div>
-
-              <div className="mt-6 grid gap-3 md:grid-cols-2">
-                {currentProperty.insights.slice(0, 2).map((insight) => (
-                  <div
-                    key={insight}
-                    className="rounded-[22px] border border-gray-200 bg-[#fffdf8] p-4"
-                  >
-                    <div className="flex items-start gap-3">
-                      <div className="mt-0.5 flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-gray-950 text-white">
-                        <Sparkles className="h-3.5 w-3.5" />
-                      </div>
-                      <p className="text-sm leading-6 text-gray-700">{insight}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-6 flex flex-wrap items-center gap-3">
-                <Button
-                  onClick={() => openProperty(currentProperty)}
-                  className="rounded-full bg-gray-950 text-white hover:bg-gray-800"
-                >
-                  Open report
-                  <ArrowUpRight className="ml-2 h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  onClick={() => toggleSaved(currentProperty.id)}
-                  className="rounded-full border-gray-300"
-                >
-                  <Heart className="mr-2 h-4 w-4" />
-                  {savedIds.includes(currentProperty.id) ? "Saved" : "Save"}
-                </Button>
-              </div>
-            </article>
-
-            <article className="rounded-[34px] bg-gray-950 p-6 text-white shadow-[0_20px_70px_-34px_rgba(15,23,42,0.4)] md:p-8">
-              <div className="text-[11px] uppercase tracking-[0.28em] text-white/55">
-                Next action
-              </div>
-              <h2 className="mt-3 text-3xl tracking-tight">Review what still needs verifying</h2>
-              <p className="mt-3 text-sm leading-6 text-white/72">
-                {currentProperty.verdict === "Worth pursuing"
-                  ? "This property still looks strong, but the next gain comes from clearing uncertainty rather than finding more listings."
-                  : "This property has real upside, but you need one more layer of clarity before it earns stronger conviction."}
-              </p>
-
-              <div className="mt-5 rounded-[24px] border border-white/12 bg-white/8 p-4">
-                <div className="text-[11px] uppercase tracking-[0.24em] text-white/55">
-                  Recommended next step
-                </div>
-                <div className="mt-3 text-lg tracking-tight">
-                  Ask Brick AI what you should check next on {currentProperty.address}
-                </div>
-                <p className="mt-2 text-sm leading-6 text-white/68">
-                  Use the report, suburb context, and your saved history to narrow the next due-diligence move.
-                </p>
-              </div>
-
-              <div className="mt-5 grid gap-3">
-                {MARKET_SIGNALS.map((signal) => {
-                  const Icon = signal.icon;
-
-                  return (
-                    <div key={signal.label} className="flex items-start gap-3 rounded-[22px] border border-white/12 bg-white/6 p-4">
-                      <div className="mt-0.5 flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-full bg-white/10 text-white">
-                        <Icon className="h-4 w-4" />
-                      </div>
-                      <div>
-                        <div className="text-[11px] uppercase tracking-[0.24em] text-white/55">
-                          {signal.label}
-                        </div>
-                        <div className="mt-1 text-sm font-medium text-white">{signal.value}</div>
-                        <p className="mt-1 text-sm leading-6 text-white/68">{signal.note}</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </article>
-          </section>
-
-          <section className="mt-6 rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
-            <div className="flex flex-wrap items-center justify-between gap-4">
+          <section className="mt-6">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                  Ask Brick AI
+                  Feed
                 </div>
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-600 md:text-base">
-                  Use Brick AI as a buyer workspace for suburb questions, report interpretation, contract concerns, and deciding what to verify next.
+                <p className="mt-2 text-sm leading-6 text-gray-600">
+                  Browse properties with clearer reasons, not just listing details.
+                </p>
+                <p className="mt-2 text-xs uppercase tracking-[0.24em] text-gray-400">
+                  {activeFilter}: {FILTER_DESCRIPTIONS[activeFilter]}
                 </p>
               </div>
-              <Badge className="rounded-full border border-gray-200 bg-white/80 px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-gray-500 hover:bg-white/80">
-                General workspace
-              </Badge>
-            </div>
-
-            <div className="mt-5 rounded-[26px] border border-gray-200 bg-white px-4 py-3 shadow-[0_14px_40px_-26px_rgba(22,2,17,0.15)]">
-              <div className="flex items-center gap-3">
-                <MessageCircle className="h-4 w-4 text-gray-400" />
-                <button
-                  type="button"
-                  onClick={() => askBrickAI(ASK_BRICK_PROMPTS[0])}
-                  className="w-full text-left text-sm text-gray-500 sm:text-base"
-                >
-                  Ask about this suburb, this report, or what to check next...
-                </button>
-                <Button
-                  onClick={() => askBrickAI(ASK_BRICK_PROMPTS[0])}
-                  className="rounded-full bg-gray-950 text-white hover:bg-gray-800"
-                >
-                  Open chat
-                </Button>
+              <div className="flex flex-wrap items-center gap-2">
+                {FEED_FILTERS.map((filter) => (
+                  <button
+                    key={filter}
+                    type="button"
+                    onClick={() => setActiveFilter(filter)}
+                    className={`rounded-full px-4 py-2 text-sm transition ${
+                      activeFilter === filter
+                        ? "bg-gray-950 text-white"
+                        : "border border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900"
+                    }`}
+                  >
+                    {filter}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap gap-2">
-              {ASK_BRICK_PROMPTS.map((prompt) => (
-                <button
-                  key={prompt}
-                  type="button"
-                  onClick={() => askBrickAI(prompt)}
-                  className="rounded-full border border-gray-200 bg-white/85 px-3 py-2 text-sm text-gray-700 transition hover:border-gray-300 hover:bg-white hover:text-gray-950"
-                >
-                  {prompt}
-                </button>
-              ))}
-            </div>
-          </section>
-
-          <section className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
-            <div className="min-w-0">
-              <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                    Feed preview
-                  </div>
-                  <p className="mt-2 text-sm leading-6 text-gray-600">
-                    Keep browsing, but with clearer reasons for why each property deserves attention.
-                  </p>
-                  <p className="mt-2 text-xs uppercase tracking-[0.24em] text-gray-400">
-                    {activeFilter}: {FILTER_DESCRIPTIONS[activeFilter]}
-                  </p>
-                </div>
-                <div className="flex flex-wrap items-center gap-2">
-                  {FEED_FILTERS.map((filter) => (
-                    <button
-                      key={filter}
-                      type="button"
-                      onClick={() => setActiveFilter(filter)}
-                      className={`rounded-full px-4 py-2 text-sm transition ${
-                        activeFilter === filter
-                          ? "bg-gray-950 text-white"
-                          : "border border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900"
-                      }`}
-                    >
-                      {filter}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <section className="space-y-6">
+            <div className="space-y-6">
                 {EXPLORE_PROPERTIES.map((property) => {
                   const isSaved = savedIds.includes(property.id);
 
@@ -732,74 +531,61 @@ export function ExplorePage() {
                     </article>
                   );
                 })}
-              </section>
+            </div>
+          </section>
+
+          <section className="mt-8 rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
+                  Recent memory
+                </div>
+                <p className="mt-2 text-sm leading-6 text-gray-600">
+                  Jump back into places you saved, viewed, or asked about recently.
+                </p>
+              </div>
+              <TrendingUp className="h-4 w-4 text-gray-500" />
             </div>
 
-            <aside className="space-y-6 xl:sticky xl:top-6 xl:self-start">
-              <div className="rounded-[30px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl">
-                <div className="flex items-center justify-between gap-3">
-                  <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                    Recent memory
+            <div className="mt-5 grid gap-3 md:grid-cols-3">
+              {memoryItems.map(({ label, note, property }) => (
+                <button
+                  key={`${label}-${property.id}`}
+                  type="button"
+                  onClick={() => openProperty(property)}
+                  className="block rounded-[22px] border border-gray-200 bg-white/90 px-4 py-4 text-left transition hover:border-gray-300"
+                >
+                  <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                    {label}
                   </div>
-                  <TrendingUp className="h-4 w-4 text-gray-500" />
-                </div>
-                <div className="mt-4 space-y-3">
-                  {memoryItems.map(({ label, note, property }) => (
-                    <button
-                      key={`${label}-${property.id}`}
-                      type="button"
-                      onClick={() => setCurrentPropertyId(property.id)}
-                      className="block w-full rounded-[22px] border border-gray-200 bg-white/90 px-4 py-4 text-left transition hover:border-gray-300"
-                    >
-                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                        {label}
-                      </div>
-                      <div className="mt-2 text-sm font-medium text-gray-950">
-                        {property.address}
-                      </div>
-                      <p className="mt-1 text-sm leading-6 text-gray-600">{note}</p>
-                    </button>
-                  ))}
-                </div>
-              </div>
+                  <div className="mt-2 text-sm font-medium text-gray-950">
+                    {property.address}
+                  </div>
+                  <p className="mt-1 text-sm leading-6 text-gray-600">{note}</p>
+                </button>
+              ))}
+            </div>
 
-              <div className="rounded-[30px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl">
-                <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                  Why this lens works
-                </div>
-                <p className="mt-3 text-sm leading-6 text-gray-600">
-                  {FILTER_DESCRIPTIONS[activeFilter]}
+            <div className="mt-5 rounded-[22px] border border-dashed border-gray-300 bg-white/60 p-4">
+              <div className="flex items-start gap-3">
+                <MapPin className="mt-1 h-4 w-4 text-gray-500" />
+                <p className="text-sm leading-6 text-gray-700">
+                  Explore is for finding or resuming a property. The deeper verdict and next-step workflow begins after you open a specific place.
                 </p>
-                <div className="mt-5 space-y-4">
-                  {MARKET_SIGNALS.map((signal) => {
-                    const Icon = signal.icon;
-
-                    return (
-                      <div key={signal.label} className="flex items-start gap-3">
-                        <div className="mt-1 flex h-10 w-10 items-center justify-center rounded-full bg-gray-950 text-white">
-                          <Icon className="h-4 w-4" />
-                        </div>
-                        <div>
-                          <div className="text-sm font-medium text-gray-950">{signal.value}</div>
-                          <p className="mt-1 text-sm leading-6 text-gray-600">{signal.note}</p>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
               </div>
-
-              <div className="rounded-[30px] border border-dashed border-gray-300 bg-white/60 p-6 backdrop-blur-xl">
-                <div className="flex items-start gap-3">
-                  <MapPin className="mt-1 h-4 w-4 text-gray-500" />
-                  <p className="text-sm leading-6 text-gray-700">
-                    Keep browsing if it helps you learn your taste, but treat the cards above as decision prompts, not just prettier listings.
-                  </p>
-                </div>
-              </div>
-            </aside>
+            </div>
           </section>
         </main>
+
+        <button
+          type="button"
+          onClick={() => askBrickAI("Help me compare suburbs or shortlist what to review next.")}
+          className="fixed bottom-5 right-5 z-40 inline-flex h-14 items-center gap-2 rounded-full border border-gray-900/10 bg-gray-950 px-4 text-white shadow-[0_24px_60px_-26px_rgba(15,23,42,0.42)] transition hover:-translate-y-0.5 hover:bg-black md:bottom-7 md:right-7"
+          aria-label="Ask Brick AI"
+        >
+          <MessageCircle className="h-5 w-5" />
+          <span className="hidden text-sm font-medium sm:inline">Ask Brick AI</span>
+        </button>
       </div>
 
       {selectedProperty && (
