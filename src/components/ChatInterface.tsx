@@ -35,6 +35,30 @@ const WORKSPACE_LENSES = [
   "Next-step guidance",
 ] as const;
 
+function WorkspaceLensRail({ compact = false }: { compact?: boolean }) {
+  return (
+    <div className="mx-auto w-full max-w-3xl">
+      <div
+        className={`flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          compact ? "justify-start" : "sm:flex-wrap sm:justify-center sm:overflow-visible sm:pb-0"
+        }`}
+      >
+        <div className="shrink-0 rounded-full border border-gray-200 bg-white/70 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.3em] text-gray-600 backdrop-blur-sm">
+          General buyer workspace
+        </div>
+        {WORKSPACE_LENSES.map((lens) => (
+          <div
+            key={lens}
+            className="shrink-0 rounded-full border border-gray-200 bg-white/60 px-3 py-1 text-xs text-gray-600 backdrop-blur-sm"
+          >
+            {lens}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 function LandingChatComposer({
   inputMessage,
   onInputChange,
@@ -199,7 +223,7 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
   const isEmptyState = messages.length === 0;
   const hasDraftMessage = inputMessage.trim().length > 0;
   const showSuggestions = !hasDraftMessage && (isEmptyState || isAtBottom);
-  const composerOffset = composerHeight + 24;
+  const composerOffset = composerHeight + (showSuggestions ? 24 : 16);
 
   const syncBottomState = () => {
     const scrollContainer = scrollRef.current;
@@ -335,37 +359,27 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
           <div className="pointer-events-none absolute bottom-10 left-1/2 h-[414px] w-[414px] -translate-x-[65%] rounded-full bg-[#b9b9b9]/55 blur-[250px]" />
           <div className="pointer-events-none absolute bottom-28 left-1/2 h-[280px] w-[280px] translate-x-[28%] rounded-full bg-[#aaaaaa]/50 blur-[150px]" />
 
-          <div className="mx-auto mb-4 flex w-full max-w-3xl flex-wrap items-center gap-2">
-            <div className="rounded-full border border-gray-200 bg-white/70 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.3em] text-gray-600 backdrop-blur-sm">
-              General buyer workspace
-            </div>
-            {WORKSPACE_LENSES.map((lens) => (
-              <div
-                key={lens}
-                className="rounded-full border border-gray-200 bg-white/60 px-3 py-1 text-xs text-gray-600 backdrop-blur-sm"
-              >
-                {lens}
-              </div>
-            ))}
+          <div className="mb-3 md:mb-5">
+            <WorkspaceLensRail />
           </div>
 
           {isEmptyState ? (
             <div
-              className="relative flex min-h-0 flex-1 flex-col items-center justify-center transition-[padding-bottom] duration-200 ease-out"
+              className="relative flex min-h-0 flex-1 flex-col items-center justify-start pt-4 transition-[padding-bottom] duration-200 ease-out sm:pt-6 md:justify-center md:pt-0"
               style={{ paddingBottom: `${composerOffset}px` }}
             >
-              <div className="flex w-full max-w-[560px] flex-col items-center gap-5 text-center">
+              <div className="flex w-full max-w-[620px] flex-col items-center gap-4 px-2 text-center sm:gap-5">
                 <Image
                   src="/brickAI_logo_mark_transparent.png"
                   alt="Brick AI mark"
-                  width={72}
-                  height={76}
-                  className="h-[75.66px] w-auto"
+                  width={64}
+                  height={68}
+                  className="h-[60px] w-auto sm:h-[68px] md:h-[75.66px]"
                 />
                 <div className="rounded-full border border-gray-200 bg-white/70 px-4 py-1 text-[10px] uppercase tracking-[0.3em] text-gray-600 backdrop-blur-sm">
                   Ask Brick AI
                 </div>
-                <h1 className="text-3xl font-normal leading-[1.2] text-[#160211]/75 md:text-4xl">
+                <h1 className="max-w-[14ch] text-[2rem] font-normal leading-[1.14] text-[#160211]/75 sm:text-[2.35rem] md:text-4xl">
                   A calm workspace for suburb questions, report explanations, and buyer-side tradeoffs.
                 </h1>
                 <p className="max-w-xl text-sm leading-7 text-[#160211]/58 md:text-base">
@@ -383,8 +397,8 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
                 className="min-h-0 flex-1 overflow-y-auto pr-2 md:pr-3"
               >
                 <div className="mx-auto flex w-full max-w-3xl flex-col">
-                  <div className="mb-6 inline-flex items-center self-center rounded-full border border-gray-200 bg-white/60 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.3em] text-gray-600 backdrop-blur-sm">
-                    Buyer-side general workspace
+                  <div className="mb-5">
+                    <WorkspaceLensRail compact />
                   </div>
                   <div className="flex flex-col gap-4 px-2 py-2 md:px-0">
                     {messages.map((message) => (
