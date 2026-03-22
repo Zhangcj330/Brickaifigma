@@ -1,5 +1,4 @@
-import { notFound } from "next/navigation";
-import { PropertyReportPage } from "@/src/components/PropertyReportPage";
+import { notFound, redirect } from "next/navigation";
 import { findProperty } from "@/src/data/property-feed";
 
 type ReportPageProps = {
@@ -16,5 +15,5 @@ export default async function ReportPage({ params }: ReportPageProps) {
     notFound();
   }
 
-  return <PropertyReportPage property={property} />;
+  redirect(`/workspace/${propertyId}#report-summary`);
 }

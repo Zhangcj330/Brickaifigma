@@ -4,7 +4,7 @@
 - **What this is:** A buyer-side property decision tool for Australian home buyers, centered on serious property evaluation rather than casual listing browsing.
 - **Who it's for:** Sydney-first-home-buyer style users who are skeptical of marketing language, want plain-English guidance, and need help interpreting risk, reports, contracts, and suburb tradeoffs.
 - **Space/industry:** Proptech, but specifically buyer-side decision support rather than portal search or agent marketing.
-- **Project type:** Web app with dashboard, report workflow, contextual chat, and document explanation surfaces.
+- **Project type:** Web app with dashboard, explore, a single-property workspace that contains the report workflow, contextual chat, and document explanation surfaces.
 
 ## Aesthetic Direction
 - **Direction:** Editorial Civic
@@ -170,9 +170,10 @@ This means:
 - Parcel, map, aerial, or contextual property views are the serious-mode signature visual.
 - They should be framed with calm, editorial treatment.
 - These visuals should communicate reality and environment, not marketing staging.
+- Workspace hero and dashboard portfolio rows should prefer the same overview / top-down image, while Explore can keep listing imagery.
 
 ### 2. Decision Framing Block
-- Every serious property/report surface should open with a framing block:
+- Every serious property/workspace surface should open with a framing block:
   - verdict
   - one-line why
   - biggest caution
@@ -186,14 +187,24 @@ This means:
 ## Component Guidance
 
 ### Dashboard
-- Feels like a decision desk, not a widget board
+- Feels like a buyer portfolio board, not a single-property cockpit
 - Order:
   1. address lookup / resume
-  2. current serious property
-  3. next action
-  4. Ask Brick AI
-  5. feed preview
-  6. recent memory
+  2. interested properties board
+  3. Ask Brick AI
+- Address lookup should be simpler than Explore: a direct search field, not an explanatory mini-hero
+- Interested properties board should show, per row:
+  - address + suburb
+  - verdict
+  - one-line why
+  - lifecycle stage
+  - report purchased / not purchased
+  - next best move
+  - last updated
+  - `Open workspace` and `Chat about this property`
+- Feed belongs to Explore, not Dashboard
+- Recent memory should be absorbed into portfolio continuity, not rendered as a competing section
+- Never use internal report version labels like `Report v1` or `Report v2` as a primary UI state
 
 ### Property Card
 - Must be reason-first
@@ -205,10 +216,61 @@ This means:
   5. key insights
   6. action
 
-### Report Screen
+### Workspace
+- Workspace is the canonical single-property surface; the report lives inside it
 - Hero should be context-first, not listing-photo-first
-- Report content should use modular blocks with clear semantic grouping
-- Chat panel must not obscure the report on desktop
+- Report content should use modular blocks with clear semantic grouping inside the workspace
+- Property-bound chat should sit beside or beneath the report without eclipsing it
+- Lifecycle stage should drive the workspace CTA and proceed section
+- Organize the page by buyer decision value, not by backend schema shape
+- All workspace data should fall into one of four layers:
+  - decision
+  - action
+  - diagnostic
+  - reference
+- Preferred order:
+  1. property identity rail
+  2. summary decision hero
+  3. highlights vs concerns
+  4. what you need to do to proceed
+  5. report / evidence
+  6. property-bound chat
+- The hero should answer, above the fold:
+  - what this property is
+  - what we think
+  - what lifecycle stage this property is in
+  - whether the report has been purchased
+  - why
+  - biggest risk
+  - one next move
+- Hero actions should follow one clear hierarchy:
+  - primary proceed CTA
+  - secondary `Save to watch`
+  - secondary `Jump to chat`
+- As data grows, do not create a new top-level section for each source object.
+- Stable report modules should stay buyer-readable:
+  - property facts
+  - condition and quality
+  - defects and maintenance
+  - environment and livability
+  - planning and constraints
+  - location and amenity
+  - financial and investment
+  - sale process and timing
+  - documents and interpretation
+  - reference and provenance
+- Lifecycle stages:
+  - `Shortlisted`
+  - `Reviewing report`
+  - `Ready for inspection`
+  - `Needs further checks`
+  - `Preparing offer`
+  - `Under contract`
+  - `Pre-settlement`
+  - `Settled`
+- Report purchase state should be separate:
+  - `Report not purchased`
+  - `Report purchased`
 
 ### Chat
 - Context-scoped threads:
@@ -238,7 +300,7 @@ This means:
 
 ## Responsive Guidance
 - Mobile is task-led, not a stacked desktop
-- Dashboard on mobile should foreground one current task at a time
+- Dashboard on mobile should foreground the property list and keep each row scannable as a compact stack
 - Chat on mobile should use a bottom sheet by default
 - Large media blocks should crop intentionally, not collapse awkwardly
 

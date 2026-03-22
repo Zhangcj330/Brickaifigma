@@ -6,6 +6,7 @@ export interface ExploreProperty {
   suburb: string;
   price: string;
   imageUrl: string;
+  overviewImageUrl: string;
   propertyType: string;
   bedrooms: number;
   aiScore: number;
@@ -43,6 +44,8 @@ export const EXPLORE_PROPERTIES: ExploreProperty[] = [
     price: "Guide $750k",
     imageUrl:
       "https://images.unsplash.com/photo-1559329146-807aff9ff1fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBhcGFydG1lbnQlMjBleHRlcmlvcnxlbnwxfHx8fDE3NjIzMjY4NDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
+    overviewImageUrl:
+      "https://images.unsplash.com/photo-1500382017468-9049fed747ef?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxhaXJpYWwlMjBuZWlnaGJvdXJob29kfGVufDF8fHx8MTc3MDE0MDAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
     propertyType: "Apartment",
     bedrooms: 2,
     aiScore: 8.4,
@@ -69,6 +72,8 @@ export const EXPLORE_PROPERTIES: ExploreProperty[] = [
     price: "Guide $1.35M",
     imageUrl:
       "https://images.unsplash.com/photo-1564703048291-bcf7f001d83d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxsdXh1cnklMjBob3VzZSUyMGFyY2hpdGVjdHVyZXxlbnwxfHx8fDE3NjIzNDQxMTR8MA&ixlib=rb-4.1.0&q=80&w=1080",
+    overviewImageUrl:
+      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxzdWJ1cmIlMjBhaXJpYWx8ZW58MXx8fHwxNzcwMTQwMDAwfDA&ixlib=rb-4.1.0&q=80&w=1080",
     propertyType: "House",
     bedrooms: 4,
     aiScore: 8.8,
@@ -95,6 +100,8 @@ export const EXPLORE_PROPERTIES: ExploreProperty[] = [
     price: "Guide $920k",
     imageUrl:
       "https://images.unsplash.com/photo-1630404515111-2fc17457daa6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb250ZW1wb3JhcnklMjB0b3duaG91c2V8ZW58MXx8fHwxNzYyMjYwMzI0fDA&ixlib=rb-4.1.0&q=80&w=1080",
+    overviewImageUrl:
+      "https://images.unsplash.com/photo-1494526585095-c41746248156?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx1cmJhbiUyMGFpcmlhbHxlbnwxfHx8fDE3NzAxNDAwMDB8MA&ixlib=rb-4.1.0&q=80&w=1080",
     propertyType: "Townhouse",
     bedrooms: 2,
     aiScore: 8.1,
@@ -121,6 +128,8 @@ export const EXPLORE_PROPERTIES: ExploreProperty[] = [
     price: "Guide $520k",
     imageUrl:
       "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBhcGFydG1lbnQlMjBidWlsZGluZ3xlbnwxfHx8fDE3NjIzNDQyMTN8MA&ixlib=rb-4.1.0&q=80&w=1080",
+    overviewImageUrl:
+      "https://images.unsplash.com/photo-1449824913935-59a10b8d2000?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHx0b3BkZG93biUyMGNpdHl8ZW58MXx8fHwxNzcwMTQwMDAwfDA&ixlib=rb-4.1.0&q=80&w=1080",
     propertyType: "Unit",
     bedrooms: 2,
     aiScore: 8.9,
@@ -147,6 +156,8 @@ export const EXPLORE_PROPERTIES: ExploreProperty[] = [
     price: "Guide $825k",
     imageUrl:
       "https://images.unsplash.com/photo-1571896349842-33c89424de2d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiZWFjaCUyMGFwYXJ0bWVudCUyMGJhbGNvbnl8ZW58MXx8fHwxNzYyMzQ0MjQxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+    overviewImageUrl:
+      "https://images.unsplash.com/photo-1500375592092-40eb2168fd21?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb2FzdGFsJTIwYWVyaWFsfGVufDF8fHx8MTc3MDE0MDAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
     propertyType: "Apartment",
     bedrooms: 2,
     aiScore: 8.5,
@@ -173,6 +184,8 @@ export const EXPLORE_PROPERTIES: ExploreProperty[] = [
     price: "Guide $950k",
     imageUrl:
       "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjB2aWxsYSUyMGV4dGVyaW9yfGVufDF8fHx8MTc2MjM0NDI2N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+    overviewImageUrl:
+      "https://images.unsplash.com/photo-1460317442991-0ec209397118?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb2FzdGFsJTIwc3VidXJiJTIwYWVyaWFsfGVufDF8fHx8MTc3MDE0MDAwMHww&ixlib=rb-4.1.0&q=80&w=1080",
     propertyType: "Villa",
     bedrooms: 2,
     aiScore: 8.7,

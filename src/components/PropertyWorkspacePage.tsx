@@ -5,7 +5,9 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
+  CheckCircle2,
   FileText,
+  Heart,
   MessageCircle,
   Send,
   ShieldAlert,
@@ -18,6 +20,10 @@ import {
   type ExploreProperty,
   VERDICT_STYLES,
 } from "@/src/data/property-feed";
+import {
+  getPropertyReportData,
+  type ReportModule,
+} from "@/src/data/property-report-data";
 import {
   getBiggestCaution,
   getReportChecks,
@@ -115,10 +121,53 @@ interface PropertyWorkspacePageProps {
   initialMessage?: string;
 }
 
+function StructuredModuleCard({ module }: { module: ReportModule }) {
+  const toneClass =
+    module.tone === "caution"
+      ? "border-amber-200 bg-amber-50/70"
+      : "border-gray-200 bg-[#fffdf8]";
+
+  return (
+    <div className={`rounded-[22px] border p-4 ${toneClass}`}>
+      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+        {module.title}
+      </div>
+      <p className="mt-2 text-sm leading-6 text-gray-600">{module.summary}</p>
+      <dl className="mt-4 space-y-3">
+        {module.rows.map((row) => (
+          <div key={`${module.id}-${row.label}`} className="grid gap-1">
+            <dt className="text-xs uppercase tracking-[0.18em] text-gray-400">
+              {row.label}
+            </dt>
+            <dd className="text-sm leading-6 text-gray-700">{row.value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+  );
+}
+
 export function PropertyWorkspacePage({
   property,
   initialMessage,
 }: PropertyWorkspacePageProps) {
+  const reportData = useMemo(() => getPropertyReportData(property), [property]);
+  const reportChecks = reportData.proceed.checklist;
+  const primaryModules = useMemo(
+    () => [
+      reportData.modules.propertyFacts,
+      reportData.modules.conditionQuality,
+      reportData.modules.defectsMaintenance,
+      reportData.modules.environmentLivability,
+      reportData.modules.planningConstraints,
+      reportData.modules.locationAmenity,
+      reportData.modules.financialInvestment,
+      reportData.modules.saleProcessTiming,
+      reportData.modules.documentsInterpretation,
+    ],
+    [reportData],
+  );
+  const [isSaved, setIsSaved] = useState(property.id === "4");
   const [messages, setMessages] = useState<WorkspaceMessage[]>([
     {
       id: "assistant-initial",
@@ -136,25 +185,16 @@ export function PropertyWorkspacePage({
           "No report file or contract has been attached yet.",
           "The current decision deck still needs evidence-backed updates.",
         ],
-        nextChecks: getReportChecks(property),
+        nextChecks: reportChecks,
       },
     },
   ]);
   const [input, setInput] = useState("");
   const bootstrappedInitialMessage = useRef(false);
 
-  const latestAnswer = useMemo(
-    () => [...messages].reverse().find((message) => message.answer)?.answer ?? null,
-    [messages],
-  );
-
-  const askedQuestions = useMemo(
-    () =>
-      messages
-        .filter((message) => message.role === "user")
-        .map((message) => message.content)
-        .slice(-3),
-    [messages],
+  const concernPoints = useMemo(
+    () => reportData.decision.concerns.slice(0, 3),
+    [reportData],
   );
 
   const handleSend = (rawText?: string) => {
@@ -193,7 +233,7 @@ export function PropertyWorkspacePage({
         <AppNavigator
           rightSlot={
             <div className="hidden rounded-full border border-gray-200 bg-white/80 px-4 py-2 text-xs uppercase tracking-[0.2em] text-gray-500 shadow-[0_12px_40px_-28px_rgba(15,23,42,0.28)] backdrop-blur-xl sm:inline-flex">
-              Property workspace
+              Workspace + report
             </div>
           }
         />
@@ -206,9 +246,9 @@ export function PropertyWorkspacePage({
             variant="outline"
             className="rounded-full border-gray-300 bg-white/80 text-gray-900 hover:bg-white"
           >
-            <Link href={`/report/${property.id}`}>
+            <Link href="/dashboard">
               <ArrowLeft className="h-4 w-4" />
-              Back to report
+              Back to dashboard
             </Link>
           </Button>
           <Button
@@ -224,14 +264,14 @@ export function PropertyWorkspacePage({
         </div>
 
         <section className="overflow-hidden rounded-[34px] border border-white/80 bg-white/82 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl">
-          <div className="grid gap-0 lg:grid-cols-[minmax(0,1.05fr)_minmax(360px,0.95fr)]">
-            <div className="relative min-h-[320px]">
+          <div className="grid gap-0 lg:grid-cols-[minmax(320px,0.92fr)_minmax(0,1.08fr)]">
+            <div className="relative aspect-square min-h-[320px]">
               <img
-                src={property.imageUrl}
-                alt={`${property.address}, ${property.suburb}`}
+                src={property.overviewImageUrl}
+                alt={`Overview of ${property.address}, ${property.suburb}`}
                 className="h-full w-full object-cover"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/62 via-black/22 to-black/8" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/62 via-black/18 to-black/8" />
               <div className="absolute left-6 right-6 top-6 flex items-start justify-between gap-3">
                 <Badge className={`rounded-full border px-3 py-1.5 backdrop-blur-md hover:bg-white/14 ${VERDICT_STYLES[property.verdictTone].badge}`}>
                   {property.verdict}
@@ -257,14 +297,111 @@ export function PropertyWorkspacePage({
 
             <div className="p-6 md:p-8">
               <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                Deck framing
+                Property identity
               </div>
-              <h2 className="mt-3 text-3xl tracking-tight text-gray-950">
-                A focused decision deck for one property, with chat built in as support.
-              </h2>
-              <p className="mt-4 text-sm leading-7 text-gray-600 md:text-base">
-                The deck keeps the structured view of this property while the embedded chat helps you resolve questions, clarify risk, and turn uncertainty into next actions.
-              </p>
+              <div className="mt-4 flex flex-wrap gap-2">
+                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
+                  {property.price}
+                </span>
+                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
+                  {property.propertyType}
+                </span>
+                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
+                  {property.bedrooms} bed
+                </span>
+                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
+                  {reportData.identity.bathrooms}
+                </span>
+                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
+                  {reportData.identity.parking}
+                </span>
+                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
+                  {reportData.identity.landSize}
+                </span>
+                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
+                  {reportData.workflow.lifecycleStage}
+                </span>
+                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
+                  {reportData.workflow.reportStatus}
+                </span>
+                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-500">
+                  {reportData.identity.updatedAt}
+                </span>
+              </div>
+
+              <article className="mt-6 rounded-[28px] border border-gray-200 bg-[#fffdf8] p-5 md:p-6">
+                <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
+                  Summary decision
+                </div>
+                <h2 className="mt-3 text-3xl tracking-tight text-gray-950">
+                  {property.verdict}
+                </h2>
+                <p className="mt-4 text-base leading-7 text-gray-800 md:text-lg">
+                  {property.reason}
+                </p>
+
+                <div className="mt-5 grid gap-3 md:grid-cols-2">
+                  <div className="rounded-[22px] border border-gray-200 bg-white p-4">
+                    <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                      Why this stays in play
+                    </div>
+                    <p className="mt-3 text-sm leading-6 text-gray-700">
+                      {reportData.decision.why}
+                    </p>
+                  </div>
+                  <div className="rounded-[22px] border border-amber-200 bg-amber-50/80 p-4">
+                    <div className="text-[11px] uppercase tracking-[0.24em] text-amber-800/70">
+                      Biggest risk
+                    </div>
+                    <p className="mt-3 text-sm leading-6 text-amber-900">
+                      {reportData.decision.biggestRisk}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-5 rounded-[22px] border border-gray-200 bg-white p-4">
+                  <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                    Current stage
+                  </div>
+                  <div className="mt-3 text-base font-medium tracking-tight text-gray-950">
+                    {reportData.workflow.lifecycleStage}
+                  </div>
+                  <p className="mt-3 text-sm leading-6 text-gray-700">
+                    {reportData.workflow.proceedSummary}
+                  </p>
+                </div>
+
+                <div className="mt-5 flex flex-wrap gap-3">
+                  <Button
+                    asChild
+                    className="rounded-full bg-gray-950 text-white hover:bg-gray-800"
+                  >
+                    <Link href="#proceed">
+                      {reportData.workflow.primaryCtaLabel}
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setIsSaved((value) => !value)}
+                    className="rounded-full border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                  >
+                    <Heart className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
+                    {isSaved ? "Saved to watch" : "Save to watch"}
+                  </Button>
+                  <Button
+                    asChild
+                    variant="outline"
+                    className="rounded-full border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                  >
+                    <Link href="#property-chat">
+                      Jump to chat
+                      <MessageCircle className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                </div>
+              </article>
             </div>
           </div>
         </section>
@@ -272,71 +409,102 @@ export function PropertyWorkspacePage({
         <section className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
           <div className="space-y-6">
             <article className="rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
-              <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                Decision deck
-              </div>
-              <h3 className="mt-3 text-2xl tracking-tight text-gray-950">
-                {property.reason}
-              </h3>
-              <div className="mt-5 grid gap-3 md:grid-cols-2">
-                <div className="rounded-[22px] border border-gray-200 bg-[#fffdf8] p-4">
-                  <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                    Biggest caution
+              <div className="grid gap-4 md:grid-cols-2">
+                <div>
+                  <div className="flex items-center gap-3">
+                    <Sparkles className="h-5 w-5 text-gray-500" />
+                    <div>
+                      <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
+                        Highlights
+                      </div>
+                      <p className="mt-1 text-sm leading-6 text-gray-600">
+                        The strongest reasons this property still makes sense.
+                      </p>
+                    </div>
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-gray-700">
-                    {getBiggestCaution(property)}
-                  </p>
+                  <div className="mt-5 space-y-3">
+                    {reportData.decision.highlights.slice(0, 3).map((insight) => (
+                      <div
+                        key={insight}
+                        className="rounded-[22px] border border-gray-200 bg-white/90 p-4 text-sm leading-6 text-gray-700"
+                      >
+                        {insight}
+                      </div>
+                    ))}
+                  </div>
                 </div>
-                <div className="rounded-[22px] border border-gray-200 bg-[#fffdf8] p-4">
-                  <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                    Readiness posture
+
+                <div>
+                  <div className="flex items-center gap-3">
+                    <ShieldAlert className="h-5 w-5 text-gray-500" />
+                    <div>
+                      <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
+                        Concerns
+                      </div>
+                      <p className="mt-1 text-sm leading-6 text-gray-600">
+                        The issues that could still change your conviction.
+                      </p>
+                    </div>
                   </div>
-                  <p className="mt-3 text-sm leading-6 text-gray-700">
-                    The workspace should end in a clearer next move, not just more property commentary.
-                  </p>
+                  <div className="mt-5 space-y-3">
+                    {concernPoints.map((concern) => (
+                      <div
+                        key={concern}
+                        className="rounded-[22px] border border-amber-200 bg-amber-50/70 p-4 text-sm leading-6 text-amber-950"
+                      >
+                        {concern}
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             </article>
 
-            <article className="rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
-              <div className="flex items-center gap-3">
-                <Sparkles className="h-5 w-5 text-gray-500" />
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                    Highlights
+            <article
+              id="proceed"
+              className="rounded-[34px] bg-gray-950 p-6 text-white shadow-[0_20px_70px_-34px_rgba(15,23,42,0.4)] md:p-8"
+            >
+                  <div className="flex items-center gap-3">
+                    <CheckCircle2 className="h-5 w-5 text-white/72" />
+                    <div>
+                      <div className="text-[11px] uppercase tracking-[0.28em] text-white/55">
+                        {reportData.workflow.proceedTitle}
+                      </div>
+                      <p className="mt-1 text-sm leading-6 text-white/68">
+                        {reportData.workflow.proceedSummary}
+                      </p>
+                    </div>
                   </div>
-                  <p className="mt-1 text-sm leading-6 text-gray-600">
-                    Why this property remains worth attention.
-                  </p>
-                </div>
-              </div>
-              <div className="mt-5 space-y-3">
-                {property.insights.map((insight) => (
+              <div className="mt-5 grid gap-3">
+                {reportChecks.map((check) => (
                   <div
-                    key={insight}
-                    className="rounded-[22px] border border-gray-200 bg-white/90 p-4 text-sm leading-6 text-gray-700"
+                    key={check}
+                    className="rounded-[22px] border border-white/12 bg-white/8 p-4 text-sm leading-6 text-white/82"
                   >
-                    {insight}
+                    {check}
                   </div>
                 ))}
               </div>
             </article>
 
-            <article className="rounded-[34px] bg-gray-950 p-6 text-white shadow-[0_20px_70px_-34px_rgba(15,23,42,0.4)] md:p-8">
+            <article
+              id="report-summary"
+              className="rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8"
+            >
               <div className="flex items-center gap-3">
-                <ShieldAlert className="h-5 w-5 text-white/72" />
-                <div className="text-[11px] uppercase tracking-[0.28em] text-white/55">
-                  What to verify next
+                <FileText className="h-5 w-5 text-gray-500" />
+                <div>
+                  <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
+                    Structured report
+                  </div>
+                  <p className="mt-1 text-sm leading-6 text-gray-600">
+                    Structured data lives here in stable modules so the page can grow without turning into a schema dump.
+                  </p>
                 </div>
               </div>
-              <div className="mt-5 space-y-3">
-                {getReportChecks(property).map((check) => (
-                  <div
-                    key={check}
-                    className="rounded-[22px] border border-white/12 bg-white/8 p-4 text-sm leading-6 text-white/78"
-                  >
-                    {check}
-                  </div>
+              <div className="mt-5 grid gap-3 md:grid-cols-2">
+                {primaryModules.map((module) => (
+                  <StructuredModuleCard key={module.id} module={module} />
                 ))}
               </div>
             </article>
@@ -346,82 +514,20 @@ export function PropertyWorkspacePage({
                 <FileText className="h-5 w-5 text-gray-500" />
                 <div>
                   <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                    Latest from chat
+                    Reference & provenance
                   </div>
                   <p className="mt-1 text-sm leading-6 text-gray-600">
-                    The current conversation gets summarized back into the deck.
+                    Lower-priority listing metadata stays available without pulling attention away from the decision.
                   </p>
                 </div>
               </div>
-
-              {latestAnswer ? (
-                <div className="mt-5 grid gap-3 md:grid-cols-2">
-                  <div className="rounded-[22px] border border-gray-200 bg-[#fffdf8] p-4">
-                    <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                      Short answer
-                    </div>
-                    <p className="mt-3 text-sm leading-6 text-gray-700">
-                      {latestAnswer.shortAnswer}
-                    </p>
-                  </div>
-                  <div className="rounded-[22px] border border-gray-200 bg-[#fffdf8] p-4">
-                    <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                      Key concerns
-                    </div>
-                    <ul className="mt-3 space-y-2 text-sm leading-6 text-gray-700">
-                      {latestAnswer.concerns.slice(0, 2).map((concern) => (
-                        <li key={concern}>{concern}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="rounded-[22px] border border-gray-200 bg-[#fffdf8] p-4">
-                    <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                      Unknowns
-                    </div>
-                    <ul className="mt-3 space-y-2 text-sm leading-6 text-gray-700">
-                      {latestAnswer.unknowns.slice(0, 2).map((unknown) => (
-                        <li key={unknown}>{unknown}</li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div className="rounded-[22px] border border-gray-200 bg-[#fffdf8] p-4">
-                    <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                      Next checks
-                    </div>
-                    <ul className="mt-3 space-y-2 text-sm leading-6 text-gray-700">
-                      {latestAnswer.nextChecks.slice(0, 2).map((check) => (
-                        <li key={check}>{check}</li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-              ) : null}
-
-              <div className="mt-5 rounded-[22px] border border-dashed border-gray-300 bg-white/60 p-4">
-                <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                  Recent questions
-                </div>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {askedQuestions.length > 0 ? (
-                    askedQuestions.map((question) => (
-                      <div
-                        key={question}
-                        className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs text-gray-700"
-                      >
-                        {question}
-                      </div>
-                    ))
-                  ) : (
-                    <div className="text-sm text-gray-600">
-                      No property-specific questions yet.
-                    </div>
-                  )}
-                </div>
+              <div className="mt-5">
+                <StructuredModuleCard module={reportData.modules.referenceProvenance} />
               </div>
             </article>
           </div>
 
-          <aside className="xl:sticky xl:top-6 xl:self-start">
+          <aside id="property-chat" className="xl:sticky xl:top-6 xl:self-start">
             <div className="rounded-[34px] border border-white/80 bg-white/88 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -429,7 +535,7 @@ export function PropertyWorkspacePage({
                     Ask Brick AI
                   </div>
                   <div className="mt-2 text-lg font-medium tracking-tight text-gray-950">
-                    Property-bound support
+                    Chat about this property
                   </div>
                 </div>
                 <Badge className="rounded-full border border-gray-200 bg-white/80 px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-gray-500 hover:bg-white/80">

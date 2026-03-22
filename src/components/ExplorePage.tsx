@@ -52,7 +52,7 @@ export function ExplorePage() {
   };
 
   const openProperty = (propertyId: string) => {
-    router.push(`/report/${propertyId}`);
+    router.push(`/workspace/${propertyId}`);
   };
 
   const askBrickAI = (prompt: string) => {
@@ -82,7 +82,7 @@ export function ExplorePage() {
                 What property do you want to judge?
               </h1>
               <p className="mt-3 max-w-2xl text-sm leading-6 text-gray-600 md:text-base">
-                Search an exact address or suburb, then jump straight into a deeper report.
+                Search an exact address or suburb, then jump straight into the property workspace.
               </p>
             </div>
             <Badge className="rounded-full border border-gray-200 bg-white/80 px-3 py-1.5 text-xs uppercase tracking-[0.2em] text-gray-500 hover:bg-white/80">
@@ -233,7 +233,7 @@ export function ExplorePage() {
                           onClick={() => openProperty(property.id)}
                           className="rounded-full border border-white/18 bg-white/12 px-5 text-white backdrop-blur-md hover:bg-white/18"
                         >
-                          Open report
+                          Open workspace
                           <ArrowUpRight className="ml-2 h-4 w-4" />
                         </Button>
                         <button
