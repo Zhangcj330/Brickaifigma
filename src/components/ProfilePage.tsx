@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { 
   User, Mail, Phone, MapPin, Key, Shield, Bell, Heart, Search, 
-  DollarSign, Calendar, Settings, Download, Trash2, CreditCard,
+  DollarSign, Calendar, Settings, Trash2, CreditCard,
   Home, TrendingUp, CheckCircle, XCircle, Clock, Edit2, Plus,
   Camera, Globe, Link as LinkIcon, ChevronRight
 } from 'lucide-react';
@@ -36,17 +36,7 @@ export function ProfilePage() {
     <div className="relative z-10 min-h-screen">
       <header className="px-4 py-5 md:px-7">
         <div>
-          <AppNavigator
-            rightSlot={
-              <Button
-                variant="outline"
-                className="hidden rounded-full border-gray-300 text-gray-900 hover:bg-gray-50 sm:inline-flex"
-              >
-                <Download className="mr-2 h-4 w-4" />
-                Export Data
-              </Button>
-            }
-          />
+          <AppNavigator />
         </div>
       </header>
 
@@ -1054,19 +1044,6 @@ export function ProfilePage() {
                         </div>
                         <Switch defaultChecked />
                       </div>
-                    </div>
-
-                    <Separator className="bg-gray-200" />
-
-                    <div className="space-y-3">
-                      <Button variant="outline" className="w-full rounded-xl border-gray-300 text-gray-900 hover:bg-gray-50">
-                        <Download className="mr-2 h-4 w-4" />
-                        Download My Data (JSON)
-                      </Button>
-                      <Button variant="outline" className="w-full rounded-xl border-gray-300 text-gray-900 hover:bg-gray-50">
-                        <Download className="mr-2 h-4 w-4" />
-                        Download My Data (CSV)
-                      </Button>
                     </div>
                   </CardContent>
                 </Card>

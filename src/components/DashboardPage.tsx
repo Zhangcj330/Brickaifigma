@@ -24,9 +24,11 @@ import {
 import { isMockAuthenticated } from "@/src/lib/mock-auth";
 
 const DASHBOARD_FILTERS = ["Selling", "Sold"] as const;
+const RECOMMENDATION_FILTERS = ["All", "Recommended", "Not recommended"] as const;
 const DASHBOARD_PROPERTY_IDS = ["6", "2", "4", "3", "1", "5"] as const;
 
 type DashboardFilter = (typeof DASHBOARD_FILTERS)[number];
+type RecommendationFilter = (typeof RECOMMENDATION_FILTERS)[number];
 type DashboardStatusTone = PropertyStageTone;
 type DashboardPropertyItem = {
   propertyId: (typeof DASHBOARD_PROPERTY_IDS)[number];
@@ -55,6 +57,8 @@ export function DashboardPage() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [addressQuery, setAddressQuery] = useState("");
   const [activeFilter, setActiveFilter] = useState<DashboardFilter>("Selling");
+  const [recommendationFilter, setRecommendationFilter] =
+    useState<RecommendationFilter>("All");
   const [hiddenPropertyIds, setHiddenPropertyIds] = useState<string[]>([]);
 
   useEffect(() => {
@@ -89,9 +93,13 @@ export function DashboardPage() {
     () =>
       interestedProperties.filter((item) =>
         !hiddenPropertyIds.includes(item.propertyId) &&
-        matchesDashboardFilter(item, activeFilter),
+        matchesDashboardFilter(item, activeFilter) &&
+        (recommendationFilter === "All" ||
+          (recommendationFilter === "Recommended"
+            ? item.property.verdictTone === "positive"
+            : item.property.verdictTone !== "positive")),
       ),
-    [activeFilter, hiddenPropertyIds, interestedProperties],
+    [activeFilter, hiddenPropertyIds, interestedProperties, recommendationFilter],
   );
 
   const handleAddressOpen = () => {
@@ -157,7 +165,7 @@ export function DashboardPage() {
                 </Button>
               </div>
 
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-6 flex flex-wrap items-center gap-3">
                 {DASHBOARD_FILTERS.map((filter) => (
                   <button
                     key={filter}
@@ -167,6 +175,21 @@ export function DashboardPage() {
                       activeFilter === filter
                         ? "bg-gray-950 text-white"
                         : "border border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900"
+                    }`}
+                  >
+                    {filter}
+                  </button>
+                ))}
+                <div className="h-6 w-px bg-gray-200" aria-hidden="true" />
+                {RECOMMENDATION_FILTERS.map((filter) => (
+                  <button
+                    key={filter}
+                    type="button"
+                    onClick={() => setRecommendationFilter(filter)}
+                    className={`rounded-[22px] border px-5 py-3 text-sm font-medium tracking-tight transition md:min-w-[150px] ${
+                      recommendationFilter === filter
+                        ? "border-gray-950 bg-gray-950 text-white shadow-[0_16px_36px_-28px_rgba(15,23,42,0.55)]"
+                        : "border-gray-200 bg-white text-gray-700 hover:border-gray-300 hover:text-gray-950"
                     }`}
                   >
                     {filter}
@@ -189,8 +212,8 @@ export function DashboardPage() {
                       key={`${item.propertyId}-${item.workflow.lifecycleStage}`}
                       className="rounded-[28px] border border-gray-200 bg-white/92 p-5 shadow-[0_14px_36px_-28px_rgba(15,23,42,0.28)] md:p-6"
                     >
-                      <div className="grid gap-4 xl:grid-cols-[180px_minmax(0,1.2fr)_220px_210px]">
-                        <div className="relative aspect-square overflow-hidden rounded-[24px] border border-gray-200 bg-gray-100 xl:h-[180px]">
+                      <div className="grid gap-4 md:grid-cols-[180px_minmax(0,1.2fr)_220px_210px]">
+                        <div className="relative aspect-square overflow-hidden rounded-[24px] border border-gray-200 bg-gray-100 md:h-[180px]">
                           <img
                             src={item.property.overviewImageUrl}
                             alt={`Overview of ${item.property.address}, ${item.property.suburb}`}
@@ -206,7 +229,7 @@ export function DashboardPage() {
                           </div>
                         </div>
 
-                        <div className="min-w-0 overflow-hidden rounded-[24px] border border-gray-200 bg-[rgba(255,255,255,0.86)] p-4 xl:h-[180px]">
+                        <div className="min-w-0 overflow-hidden rounded-[24px] border border-gray-200 bg-[rgba(255,255,255,0.86)] p-4 md:h-[180px]">
                           <div className="flex h-full flex-col">
                             <div className="min-w-0 flex-1">
                               <div className="line-clamp-1 text-lg font-medium tracking-tight text-gray-950 md:text-xl">
@@ -235,7 +258,7 @@ export function DashboardPage() {
                           </div>
                         </div>
 
-                        <div className="overflow-hidden rounded-[24px] border border-gray-200 bg-[rgba(249,250,251,0.62)] p-4 xl:h-[180px]">
+                        <div className="overflow-hidden rounded-[24px] border border-gray-200 bg-[rgba(249,250,251,0.62)] p-4 md:h-[180px]">
                           <div className="flex h-full flex-col justify-between">
                             <div>
                               <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
@@ -248,15 +271,22 @@ export function DashboardPage() {
                                 {item.workflow.actionSupport}
                               </p>
                             </div>
-                            <div className="mt-4 flex flex-wrap gap-2">
+                            <div className="mt-4 flex flex-wrap items-center gap-2">
                               <span className={`rounded-full border px-3 py-1.5 text-xs font-medium ${stageTone}`}>
                                 {stage.label}
                               </span>
+                              <Button
+                                onClick={() => router.push(`/workspace/${item.property.id}#proceed`)}
+                                variant="outline"
+                                className="rounded-full border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                              >
+                                {stage.nextActionLabel}
+                              </Button>
                             </div>
                           </div>
                         </div>
 
-                        <div className="overflow-hidden rounded-[24px] border border-gray-200 bg-white p-4 xl:h-[180px]">
+                        <div className="overflow-hidden rounded-[24px] border border-gray-200 bg-white p-4 md:h-[180px]">
                           <div className="flex h-full flex-col justify-end gap-3">
                             <Button
                               onClick={() => router.push(`/workspace/${item.property.id}`)}

@@ -62,13 +62,7 @@ export function ExplorePage() {
   return (
     <div className="relative z-10 min-h-screen">
       <header className="px-4 py-5 md:px-7">
-        <AppNavigator
-          rightSlot={
-            <div className="hidden rounded-full border border-gray-200 bg-white/80 px-4 py-2 text-xs uppercase tracking-[0.2em] text-gray-500 shadow-[0_12px_40px_-28px_rgba(15,23,42,0.28)] backdrop-blur-xl sm:inline-flex">
-              {isAuthenticated ? "Browse feed" : "Address lookup"}
-            </div>
-          }
-        />
+        <AppNavigator />
       </header>
 
       <main className="mx-auto max-w-7xl px-4 pb-10 md:px-7 md:pb-14">

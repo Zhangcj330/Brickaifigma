@@ -21,7 +21,7 @@ export function AppNavigator({ rightSlot }: AppNavigatorProps) {
 
   return (
     <div className="mx-auto grid w-full max-w-7xl grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-4">
-      <div className="flex justify-start">
+      <div className="flex justify-start pl-4 sm:pl-6 md:pl-8">
         <Link
           href="/dashboard"
           className="flex shrink-0 items-center gap-2 text-sm tracking-wide text-gray-700 transition hover:text-gray-900"
