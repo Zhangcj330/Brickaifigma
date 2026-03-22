@@ -3,9 +3,10 @@
 import { motion } from "motion/react";
 
 const SUGGESTIONS = [
-  "What can I ask you to do?",
+  "Summarize a suburb for me",
   "Which suburbs match my budget and commute?",
-  "What projects should I be concerned about right now?",
+  "Help me understand a report or contract",
+  "What should I verify next before going further?",
 ];
 
 interface ChatSuggestionsProps {
@@ -43,7 +44,7 @@ export function ChatSuggestions({
         }}
       >
         <p className="mb-2 text-[10px] uppercase tracking-[0.3em] text-gray-500">
-          Suggestions on what to ask our AI
+          Common buyer questions
         </p>
         <div className="flex max-w-3xl flex-wrap gap-2">
           {SUGGESTIONS.map((prompt) => (

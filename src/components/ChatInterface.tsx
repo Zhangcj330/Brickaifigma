@@ -3,7 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { DM_Sans } from "next/font/google";
-import { Mic, Plus, Send } from "lucide-react";
+import { FileText, Mic, Plus, Send, Sparkles } from "lucide-react";
 import { ChatSuggestions } from "./ChatSuggestions";
 import { AppNavigator } from "./AppNavigator";
 
@@ -12,16 +12,28 @@ const dmSans = DM_Sans({
   weight: ["400", "700"],
 });
 
+type MessageKind = "text" | "context-missing";
+
 interface Message {
   id: string;
   role: "user" | "assistant";
   content: string;
   timestamp: string;
+  kind: MessageKind;
+  title?: string;
+  actions?: string[];
 }
 
 interface ChatInterfaceProps {
   initialMessage?: string;
 }
+
+const WORKSPACE_LENSES = [
+  "Suburb profile",
+  "Report explanation",
+  "Contract concerns",
+  "Next-step guidance",
+] as const;
 
 function LandingChatComposer({
   inputMessage,
@@ -53,11 +65,7 @@ function LandingChatComposer({
         className="space-y-0"
       >
         <div className="rounded-[26px] border border-[#d9d9d9] bg-white/95 px-4 py-2 shadow-[0_14px_40px_-26px_rgba(22,2,17,0.22)] backdrop-blur-xl">
-          <input
-            ref={fileInputRef}
-            type="file"
-            className="hidden"
-          />
+          <input ref={fileInputRef} type="file" className="hidden" />
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -81,7 +89,7 @@ function LandingChatComposer({
                     }
                   }
                 }}
-                placeholder="Ask anything"
+                placeholder="Ask about a suburb, report, contract, or what to verify next"
                 rows={1}
                 className="max-h-[120px] min-h-[24px] w-full resize-none bg-transparent py-0 text-[15px] leading-6 text-[#160211] placeholder:text-[#8d8d8d] focus:outline-none"
               />
@@ -107,10 +115,75 @@ function LandingChatComposer({
         </div>
       </form>
       <p className="mt-2 text-center text-xs text-[#7b7b7b]">
-        ChatGPT can make mistakes. Check important info.
+        Brick AI can summarize and guide, but still needs real context for reports and contracts.
       </p>
     </div>
   );
+}
+
+function buildAssistantMessage(messageText: string): Message {
+  const normalized = messageText.toLowerCase();
+  const timestamp = new Date().toISOString();
+
+  if (
+    normalized.includes("report") ||
+    normalized.includes("contract") ||
+    normalized.includes("section 32") ||
+    normalized.includes("document")
+  ) {
+    return {
+      id: `${Date.now()}-assistant`,
+      role: "assistant",
+      kind: "context-missing",
+      title: "Need a bit more context",
+      content:
+        "I can help explain a report or contract, but I need the actual document or a property-specific context first. Upload a file or ask a suburb-level question instead.",
+      timestamp,
+      actions: [
+        "Upload a report",
+        "Upload a contract",
+        "Switch to suburb questions",
+      ],
+    };
+  }
+
+  if (normalized.includes("suburb")) {
+    return {
+      id: `${Date.now()}-assistant`,
+      role: "assistant",
+      kind: "text",
+      title: "Suburb profile",
+      content:
+        "I can break a suburb down by feel, commute tradeoffs, housing stock, and buyer fit. Tell me the suburb name plus anything you care about, like train access, schools, or quieter streets.",
+      timestamp,
+    };
+  }
+
+  if (
+    normalized.includes("compare") ||
+    normalized.includes("budget") ||
+    normalized.includes("commute")
+  ) {
+    return {
+      id: `${Date.now()}-assistant`,
+      role: "assistant",
+      kind: "text",
+      title: "Tradeoff help",
+      content:
+        "I can help you weigh commute, budget, property type, and neighbourhood feel without turning it into generic market commentary. Give me the tradeoff you are stuck on and I will structure it clearly.",
+      timestamp,
+    };
+  }
+
+  return {
+    id: `${Date.now()}-assistant`,
+    role: "assistant",
+    kind: "text",
+    title: "Buyer workspace",
+    content:
+      "I can help compare suburbs, shape a shortlist, explain what a property signal means, and clarify what to verify next. Start with a suburb, a budget constraint, or a question you are trying to de-risk.",
+    timestamp,
+  };
 }
 
 export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
@@ -228,6 +301,7 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
     const userMessage: Message = {
       id: `${Date.now()}-user`,
       role: "user",
+      kind: "text",
       content: messageText,
       timestamp: new Date().toISOString(),
     };
@@ -237,14 +311,7 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
     setInputMessage("");
 
     window.setTimeout(() => {
-      const assistantMessage: Message = {
-        id: `${Date.now()}-assistant`,
-        role: "assistant",
-        content:
-          "I can help compare suburbs, shape a shortlist, and highlight tradeoffs around budget, commute, schools, and lifestyle. Tell me your price range and preferred location to start.",
-        timestamp: new Date().toISOString(),
-      };
-
+      const assistantMessage = buildAssistantMessage(messageText);
       setMessages((prev) => [...prev, assistantMessage]);
     }, 700);
   };
@@ -258,7 +325,7 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
           <AppNavigator
             rightSlot={
               <div className="hidden rounded-full border border-[#160211]/10 bg-white px-4 py-2 text-xs uppercase tracking-[0.2em] text-[#160211]/50 shadow-[0_16px_50px_-30px_rgba(15,23,42,0.35)] sm:inline-flex">
-                Chat
+                Buyer workspace
               </div>
             }
           />
@@ -268,12 +335,26 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
           <div className="pointer-events-none absolute bottom-10 left-1/2 h-[414px] w-[414px] -translate-x-[65%] rounded-full bg-[#b9b9b9]/55 blur-[250px]" />
           <div className="pointer-events-none absolute bottom-28 left-1/2 h-[280px] w-[280px] translate-x-[28%] rounded-full bg-[#aaaaaa]/50 blur-[150px]" />
 
+          <div className="mx-auto mb-4 flex w-full max-w-3xl flex-wrap items-center gap-2">
+            <div className="rounded-full border border-gray-200 bg-white/70 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.3em] text-gray-600 backdrop-blur-sm">
+              General buyer workspace
+            </div>
+            {WORKSPACE_LENSES.map((lens) => (
+              <div
+                key={lens}
+                className="rounded-full border border-gray-200 bg-white/60 px-3 py-1 text-xs text-gray-600 backdrop-blur-sm"
+              >
+                {lens}
+              </div>
+            ))}
+          </div>
+
           {isEmptyState ? (
             <div
               className="relative flex min-h-0 flex-1 flex-col items-center justify-center transition-[padding-bottom] duration-200 ease-out"
               style={{ paddingBottom: `${composerOffset}px` }}
             >
-              <div className="flex w-full max-w-[460px] flex-col items-center gap-5 text-center">
+              <div className="flex w-full max-w-[560px] flex-col items-center gap-5 text-center">
                 <Image
                   src="/brickAI_logo_mark_transparent.png"
                   alt="Brick AI mark"
@@ -281,9 +362,15 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
                   height={76}
                   className="h-[75.66px] w-auto"
                 />
-                <h1 className="text-2xl font-normal leading-[31px] text-[#160211]/70">
-                  Help Australians find the right home
+                <div className="rounded-full border border-gray-200 bg-white/70 px-4 py-1 text-[10px] uppercase tracking-[0.3em] text-gray-600 backdrop-blur-sm">
+                  Ask Brick AI
+                </div>
+                <h1 className="text-3xl font-normal leading-[1.2] text-[#160211]/75 md:text-4xl">
+                  A calm workspace for suburb questions, report explanations, and buyer-side tradeoffs.
                 </h1>
+                <p className="max-w-xl text-sm leading-7 text-[#160211]/58 md:text-base">
+                  Use this as your general buyer desk. Ask about suburb fit, commute and budget tradeoffs, what a property signal means, or what to verify next before you get more serious.
+                </p>
               </div>
             </div>
           ) : (
@@ -297,11 +384,9 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
               >
                 <div className="mx-auto flex w-full max-w-3xl flex-col">
                   <div className="mb-6 inline-flex items-center self-center rounded-full border border-gray-200 bg-white/60 px-4 py-1 text-[10px] font-medium uppercase tracking-[0.3em] text-gray-600 backdrop-blur-sm">
-                    Australian Property Intelligence
+                    Buyer-side general workspace
                   </div>
-                  <div
-                    className="flex flex-col gap-4 px-2 py-2 md:px-0"
-                  >
+                  <div className="flex flex-col gap-4 px-2 py-2 md:px-0">
                     {messages.map((message) => (
                       <div
                         key={message.id}
@@ -309,15 +394,48 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
                           message.role === "user" ? "justify-end" : "justify-start"
                         }`}
                       >
-                        <div
-                          className={`max-w-[80%] rounded-2xl border px-4 py-3 text-sm leading-6 sm:text-base ${
-                            message.role === "user"
-                              ? "border-gray-900 bg-gray-900 text-white"
-                              : "border-gray-200 bg-gray-50 text-[#160211]"
-                          }`}
-                        >
-                          {message.content}
-                        </div>
+                        {message.role === "user" ? (
+                          <div className="max-w-[80%] rounded-2xl border border-gray-900 bg-gray-900 px-4 py-3 text-sm leading-6 text-white sm:text-base">
+                            {message.content}
+                          </div>
+                        ) : message.kind === "context-missing" ? (
+                          <div className="max-w-[84%] rounded-[24px] border border-amber-200 bg-white/92 px-5 py-4 text-[#160211] shadow-[0_14px_36px_-30px_rgba(22,2,17,0.18)]">
+                            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-amber-50 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.25em] text-amber-800">
+                              <FileText className="h-3 w-3" />
+                              Missing context
+                            </div>
+                            {message.title && (
+                              <div className="text-base font-medium text-[#160211]">
+                                {message.title}
+                              </div>
+                            )}
+                            <p className="mt-2 text-sm leading-6 text-[#160211]/75 sm:text-base">
+                              {message.content}
+                            </p>
+                            {message.actions && (
+                              <div className="mt-3 flex flex-wrap gap-2">
+                                {message.actions.map((action) => (
+                                  <div
+                                    key={action}
+                                    className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900"
+                                  >
+                                    {action}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </div>
+                        ) : (
+                          <div className="max-w-[84%] rounded-[24px] border border-gray-200 bg-white/92 px-5 py-4 text-[#160211] shadow-[0_14px_36px_-30px_rgba(22,2,17,0.18)]">
+                            <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-gray-100 px-3 py-1 text-[10px] font-medium uppercase tracking-[0.25em] text-gray-600">
+                              <Sparkles className="h-3 w-3" />
+                              {message.title ?? "Brick AI"}
+                            </div>
+                            <p className="text-sm leading-6 text-[#160211]/80 sm:text-base">
+                              {message.content}
+                            </p>
+                          </div>
+                        )}
                       </div>
                     ))}
                   </div>
@@ -325,7 +443,6 @@ export function ChatInterface({ initialMessage }: ChatInterfaceProps) {
               </div>
             </div>
           )}
-
         </div>
       </div>
 
