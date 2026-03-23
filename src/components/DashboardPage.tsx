@@ -114,6 +114,10 @@ export function DashboardPage() {
     );
   };
 
+  const openReport = (propertyId: string) => {
+    router.push(`/workspace/${propertyId}`);
+  };
+
   return (
     <div className="relative z-10 min-h-screen">
       <header className="px-4 py-5 md:px-7">
@@ -204,13 +208,14 @@ export function DashboardPage() {
                   const reportStatusLabel = getReportStatusLabel(item.workflow.reportStatus);
                   const primaryButtonLabel =
                     item.workflow.reportStatus === "unpurchased"
-                      ? stage.primaryCtaLabel
-                      : "Open workspace";
+                      ? "Full access"
+                      : "Workspace";
 
                   return (
                     <article
                       key={`${item.propertyId}-${item.workflow.lifecycleStage}`}
-                      className="rounded-[28px] border border-gray-200 bg-white/92 p-5 shadow-[0_14px_36px_-28px_rgba(15,23,42,0.28)] md:p-6"
+                      onClick={() => openReport(item.property.id)}
+                      className="cursor-pointer rounded-[28px] border border-gray-200 bg-white/92 p-5 shadow-[0_14px_36px_-28px_rgba(15,23,42,0.28)] transition hover:border-gray-300 md:p-6"
                     >
                       <div className="grid gap-4 md:grid-cols-[180px_minmax(0,1.2fr)_220px_210px]">
                         <div className="relative aspect-square overflow-hidden rounded-[24px] border border-gray-200 bg-gray-100 md:h-[180px]">
@@ -276,7 +281,10 @@ export function DashboardPage() {
                                 {stage.label}
                               </span>
                               <Button
-                                onClick={() => router.push(`/workspace/${item.property.id}#proceed`)}
+                                onClick={(event) => {
+                                  event.stopPropagation();
+                                  router.push(`/workspace/${item.property.id}#proceed`);
+                                }}
                                 variant="outline"
                                 className="rounded-full border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
                               >
@@ -289,29 +297,40 @@ export function DashboardPage() {
                         <div className="overflow-hidden rounded-[24px] border border-gray-200 bg-white p-4 md:h-[180px]">
                           <div className="flex h-full flex-col justify-end gap-3">
                             <Button
-                              onClick={() => router.push(`/workspace/${item.property.id}`)}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                if (item.workflow.reportStatus === "unpurchased") {
+                                  router.push(`/workspace/${item.property.id}#purchase`);
+                                  return;
+                                }
+                                router.push(`/workspace/${item.property.id}`);
+                              }}
                               className="rounded-full bg-gray-950 text-white hover:bg-gray-800"
                             >
                               {primaryButtonLabel}
                               <ArrowUpRight className="h-4 w-4" />
                             </Button>
                             <Button
-                              onClick={() =>
+                              onClick={(event) => {
+                                event.stopPropagation();
                                 router.push(
                                   `/chat?message=${encodeURIComponent(
                                     `Chat about ${item.property.address}, ${item.property.suburb}.`,
                                   )}`,
                                 )
-                              }
+                              }}
                               variant="outline"
                               className="h-auto whitespace-normal rounded-full border-gray-300 bg-white px-4 py-2 text-center text-sm leading-5 text-gray-700 hover:bg-gray-50"
                             >
-                              Chat about this property
+                              Chat
                             </Button>
                             <Button
                               variant="outline"
                               className="rounded-full border-gray-300 bg-white text-gray-600 hover:bg-gray-50"
-                              onClick={() => handleUnwatch(item.propertyId)}
+                              onClick={(event) => {
+                                event.stopPropagation();
+                                handleUnwatch(item.propertyId);
+                              }}
                             >
                               Unwatch
                             </Button>

@@ -329,7 +329,7 @@ export function PropertyWorkspacePage({
                 </span>
               </div>
 
-              <article className="mt-6 rounded-[28px] border border-gray-200 bg-[#fffdf8] p-5 md:p-6">
+              <article id="purchase" className="mt-6 rounded-[28px] border border-gray-200 bg-[#fffdf8] p-5 md:p-6">
                 <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
                   Summary decision
                 </div>
@@ -396,7 +396,7 @@ export function PropertyWorkspacePage({
                     className="rounded-full border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
                   >
                     <Link href="#property-chat">
-                      Jump to chat
+                      Chat
                       <MessageCircle className="h-4 w-4" />
                     </Link>
                   </Button>

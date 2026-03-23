@@ -34,22 +34,22 @@ const LIFECYCLE_STAGE_META: Record<PropertyLifecycleStage, LifecycleStageMeta> =
   shortlisted: {
     label: "Shortlisted",
     tone: "neutral",
-    nextActionLabel: "Purchase report",
-    primaryCtaLabel: "Purchase report",
+    nextActionLabel: "Full access",
+    primaryCtaLabel: "Full access",
     proceedTitle: "What to do before you go deeper",
     proceedSummary:
-      "This property is still in shortlist mode. The next step is deciding whether it deserves a paid report and a serious evaluation.",
+      "You can already read a partial report here. Purchase unlocks the full workspace, deeper guidance, and the complete buyer workflow.",
     checklist: [
       "Confirm the guide price still fits your buying range.",
-      "Decide whether this property is strong enough to move beyond browsing.",
-      "Purchase the property report before committing more time.",
+      "Use the partial report to decide whether this property deserves serious attention.",
+      "Purchase full access before you rely on the full workflow and decision support.",
     ],
   },
   reviewing_report: {
     label: "Reviewing report",
     tone: "neutral",
-    nextActionLabel: "Prepare for inspection",
-    primaryCtaLabel: "Prepare for inspection",
+    nextActionLabel: "Prep inspection",
+    primaryCtaLabel: "Prep inspection",
     proceedTitle: "Turn the report into inspection prep",
     proceedSummary:
       "You have the report. Now the job is to turn that into a clear inspection plan and a sharper go / no-go view.",
@@ -62,8 +62,8 @@ const LIFECYCLE_STAGE_META: Record<PropertyLifecycleStage, LifecycleStageMeta> =
   ready_for_inspection: {
     label: "Ready for inspection",
     tone: "positive",
-    nextActionLabel: "I've been to inspection",
-    primaryCtaLabel: "I've been to inspection",
+    nextActionLabel: "Inspected",
+    primaryCtaLabel: "Inspected",
     proceedTitle: "Get ready to inspect in person",
     proceedSummary:
       "The next move is real-world validation. Use the report to test what still feels uncertain once you are on site.",
@@ -76,8 +76,8 @@ const LIFECYCLE_STAGE_META: Record<PropertyLifecycleStage, LifecycleStageMeta> =
   needs_further_checks: {
     label: "Needs further checks",
     tone: "caution",
-    nextActionLabel: "Upload contract",
-    primaryCtaLabel: "Upload contract",
+    nextActionLabel: "Upload docs",
+    primaryCtaLabel: "Upload docs",
     proceedTitle: "Clear the open risks before you act",
     proceedSummary:
       "The property is still alive, but you do not have enough evidence yet. Move it forward by adding the missing legal and building context.",
@@ -104,8 +104,8 @@ const LIFECYCLE_STAGE_META: Record<PropertyLifecycleStage, LifecycleStageMeta> =
   under_contract: {
     label: "Under contract",
     tone: "neutral",
-    nextActionLabel: "Track contract tasks",
-    primaryCtaLabel: "Track contract tasks",
+    nextActionLabel: "Contract tasks",
+    primaryCtaLabel: "Contract tasks",
     proceedTitle: "Stay on top of the contract stage",
     proceedSummary:
       "The decision is no longer whether to buy. The work now is finance, legal follow-through, and clearing contract conditions.",
@@ -118,8 +118,8 @@ const LIFECYCLE_STAGE_META: Record<PropertyLifecycleStage, LifecycleStageMeta> =
   pre_settlement: {
     label: "Pre-settlement",
     tone: "neutral",
-    nextActionLabel: "Prepare for settlement",
-    primaryCtaLabel: "Prepare for settlement",
+    nextActionLabel: "Settlement",
+    primaryCtaLabel: "Settlement",
     proceedTitle: "Get ready for settlement",
     proceedSummary:
       "You are in the final execution stretch. Focus on final inspection, funds, and legal readiness so settlement is uneventful.",
@@ -132,8 +132,8 @@ const LIFECYCLE_STAGE_META: Record<PropertyLifecycleStage, LifecycleStageMeta> =
   settled: {
     label: "Settled",
     tone: "positive",
-    nextActionLabel: "Review settlement notes",
-    primaryCtaLabel: "Review settlement notes",
+    nextActionLabel: "Notes",
+    primaryCtaLabel: "Notes",
     proceedTitle: "Close out the purchase cleanly",
     proceedSummary:
       "This property has reached the end of the buying flow. The remaining value is keeping the record and final notes tidy.",
@@ -192,7 +192,7 @@ const PROPERTY_WORKFLOW_STATES: Record<string, PropertyWorkflowState> = {
     reportStatus: "unpurchased",
     updatedAt: "Added today",
     actionSupport:
-      "This property is still in shortlist mode. Decide whether it is strong enough to justify buying the report.",
+      "You can view a partial report now. Purchase full access when you want the full workflow, deeper guidance, and next-step support.",
   },
 };
 

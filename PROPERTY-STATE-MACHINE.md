@@ -37,7 +37,7 @@ This is independent from the main lifecycle stage. A property can be shortlisted
 
 ### `shortlisted`
 - Meaning: the property is worth keeping in play, but it has not yet become a serious evaluation
-- Main CTA: `Purchase report`
+- Main CTA: `Purchase full access`
 - Dashboard guidance: this card should push the user out of browsing and into a paid report decision
 
 ### `reviewing_report`
@@ -103,7 +103,7 @@ This is independent from the main lifecycle stage. A property can be shortlisted
 - `marketStatus`: `selling`
 - `reportStatus`: `unpurchased`
 - `lifecycleStage`: `shortlisted`
-- Visible next move: `Purchase report`
+- Visible next move: `Purchase full access`
 
 ### Example 2
 - `marketStatus`: `selling`
