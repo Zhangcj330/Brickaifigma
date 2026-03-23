@@ -1,14 +1,19 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowLeft,
   ArrowUpRight,
-  CheckCircle2,
+  Bath,
+  BedDouble,
+  CarFront,
+  ChevronLeft,
+  ChevronRight,
   FileText,
   Heart,
   MessageCircle,
+  Ruler,
   Send,
   ShieldAlert,
   Sparkles,
@@ -28,6 +33,10 @@ import {
   getBiggestCaution,
   getReportChecks,
 } from "@/src/data/property-report-support";
+import {
+  getLifecycleStageMeta,
+  type PropertyLifecycleStage,
+} from "@/src/data/property-state-machine";
 
 type WorkspaceAnswer = {
   shortAnswer: string;
@@ -49,6 +58,64 @@ const PROMPTS = [
   "Summarize the tradeoff in plain English",
   "What would make this property stronger?",
 ] as const;
+
+const EVIDENCE_TABS = [
+  { id: "overview", label: "Overview" },
+  { id: "visual", label: "Visual" },
+  { id: "property", label: "Property" },
+  { id: "context", label: "Context" },
+  { id: "planning", label: "Planning" },
+  { id: "financial", label: "Financial" },
+  { id: "documents", label: "Documents" },
+] as const;
+
+type EvidenceTabId = (typeof EVIDENCE_TABS)[number]["id"];
+
+const WORKSPACE_STAGE_FLOW: {
+  key: PropertyLifecycleStage;
+  label: string;
+}[] = [
+  { key: "shortlisted", label: "Shortlisted" },
+  { key: "reviewing_report", label: "Reviewing report" },
+  { key: "ready_for_inspection", label: "Ready for inspection" },
+  { key: "needs_further_checks", label: "Needs further checks" },
+  { key: "preparing_offer", label: "Preparing offer" },
+  { key: "under_contract", label: "Under contract" },
+  { key: "pre_settlement", label: "Pre-settlement" },
+  { key: "settled", label: "Settled" },
+] as const;
+
+function getDefaultEvidenceTab(stageLabel: string): EvidenceTabId {
+  switch (stageLabel) {
+    case "Reviewing report":
+      return "property";
+    case "Ready for inspection":
+      return "visual";
+    case "Needs further checks":
+      return "documents";
+    case "Preparing offer":
+      return "financial";
+    case "Under contract":
+      return "documents";
+    case "Pre-settlement":
+    case "Settled":
+    case "Shortlisted":
+    default:
+      return "overview";
+  }
+}
+
+function getSimpleDecisionLabel(verdictTone: ExploreProperty["verdictTone"]) {
+  switch (verdictTone) {
+    case "positive":
+      return "Recommended";
+    case "cautious":
+      return "Caution";
+    case "unclear":
+    default:
+      return "Unknowns";
+  }
+}
 
 function buildWorkspaceAnswer(property: ExploreProperty, prompt: string): WorkspaceAnswer {
   const normalized = prompt.toLowerCase();
@@ -147,26 +214,118 @@ function StructuredModuleCard({ module }: { module: ReportModule }) {
   );
 }
 
+function EvidenceSummaryCard({
+  label,
+  value,
+  tone = "default",
+}: {
+  label: string;
+  value: string;
+  tone?: "default" | "caution";
+}) {
+  const toneClass =
+    tone === "caution"
+      ? "border-amber-200 bg-amber-50/70 text-amber-950"
+      : "border-gray-200 bg-white text-gray-800";
+
+  return (
+    <div className={`rounded-[22px] border p-4 ${toneClass}`}>
+      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+        {label}
+      </div>
+      <p className="mt-2 text-sm leading-6">{value}</p>
+    </div>
+  );
+}
+
+function IdentityFactChip({
+  icon,
+  label,
+}: {
+  icon: ReactNode;
+  label: string;
+}) {
+  return (
+    <div className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700">
+      <span className="text-gray-400">{icon}</span>
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function VisualImageCard({
+  title,
+  caption,
+  imageUrl,
+  className = "",
+  imageClassName = "",
+}: {
+  title: string;
+  caption: string;
+  imageUrl: string;
+  className?: string;
+  imageClassName?: string;
+}) {
+  return (
+    <div className={`overflow-hidden rounded-[26px] border border-gray-200 bg-white ${className}`}>
+      <div className="aspect-square">
+        <img
+          src={imageUrl}
+          alt={title}
+          className={`h-full w-full object-cover ${imageClassName}`}
+        />
+      </div>
+      <div className="border-t border-gray-200 p-4">
+        <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+          {title}
+        </div>
+        <p className="mt-2 text-sm leading-6 text-gray-700">{caption}</p>
+      </div>
+    </div>
+  );
+}
+
+function VisualMapCard({
+  property,
+  reportData,
+}: {
+  property: ExploreProperty;
+  reportData: ReturnType<typeof getPropertyReportData>;
+}) {
+  return (
+    <div className="overflow-hidden rounded-[26px] border border-gray-200 bg-white">
+      <div className="relative aspect-square overflow-hidden bg-[#eef1ea]">
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(255,255,255,0.34)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.34)_1px,transparent_1px)] bg-[size:32px_32px]" />
+        <div className="absolute left-[18%] top-[22%] h-16 w-16 rounded-full border border-[#d8ddd2] bg-[#f9fbf6]" />
+        <div className="absolute right-[20%] top-[16%] h-24 w-24 rounded-full border border-[#d8ddd2] bg-[#f9fbf6]" />
+        <div className="absolute left-[10%] right-[18%] top-[46%] h-[2px] -rotate-6 bg-[#b9c3b3]" />
+        <div className="absolute left-[14%] right-[10%] top-[62%] h-[2px] rotate-3 bg-[#b9c3b3]" />
+        <div className="absolute bottom-[18%] left-[48%] h-24 w-[2px] bg-[#b9c3b3]" />
+        <div className="absolute left-1/2 top-1/2 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+          <div className="h-4 w-4 rounded-full border-4 border-white bg-gray-950 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.55)]" />
+          <div className="mt-3 rounded-full border border-gray-200 bg-white/92 px-3 py-1 text-[11px] uppercase tracking-[0.2em] text-gray-500 shadow-[0_12px_28px_-18px_rgba(15,23,42,0.4)]">
+            {property.suburb}
+          </div>
+        </div>
+      </div>
+      <div className="border-t border-gray-200 p-4">
+        <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+          Map & orientation
+        </div>
+        <p className="mt-2 text-sm leading-6 text-gray-700">
+          {reportData.modules.locationAmenity.rows[0]?.value}. {reportData.modules.planningConstraints.rows[0]?.value}. {reportData.modules.environmentLivability.rows[0]?.value}.
+        </p>
+      </div>
+    </div>
+  );
+}
+
 export function PropertyWorkspacePage({
   property,
   initialMessage,
 }: PropertyWorkspacePageProps) {
   const reportData = useMemo(() => getPropertyReportData(property), [property]);
   const reportChecks = reportData.proceed.checklist;
-  const primaryModules = useMemo(
-    () => [
-      reportData.modules.propertyFacts,
-      reportData.modules.conditionQuality,
-      reportData.modules.defectsMaintenance,
-      reportData.modules.environmentLivability,
-      reportData.modules.planningConstraints,
-      reportData.modules.locationAmenity,
-      reportData.modules.financialInvestment,
-      reportData.modules.saleProcessTiming,
-      reportData.modules.documentsInterpretation,
-    ],
-    [reportData],
-  );
   const [isSaved, setIsSaved] = useState(property.id === "4");
   const [messages, setMessages] = useState<WorkspaceMessage[]>([
     {
@@ -190,12 +349,140 @@ export function PropertyWorkspacePage({
     },
   ]);
   const [input, setInput] = useState("");
+  const [currentStageKey, setCurrentStageKey] = useState<PropertyLifecycleStage>(
+    "shortlisted",
+  );
+  const [selectedStageKey, setSelectedStageKey] = useState<PropertyLifecycleStage>(
+    "shortlisted",
+  );
   const bootstrappedInitialMessage = useRef(false);
+  const timelineScrollRef = useRef<HTMLDivElement | null>(null);
+  const [activeEvidenceTab, setActiveEvidenceTab] = useState<EvidenceTabId>(() =>
+    getDefaultEvidenceTab(reportData.workflow.lifecycleStage),
+  );
 
   const concernPoints = useMemo(
     () => reportData.decision.concerns.slice(0, 3),
     [reportData],
   );
+  const currentStageIndex = useMemo(
+    () => WORKSPACE_STAGE_FLOW.findIndex((stage) => stage.key === currentStageKey),
+    [currentStageKey],
+  );
+  const selectedStageIndex = useMemo(
+    () => WORKSPACE_STAGE_FLOW.findIndex((stage) => stage.key === selectedStageKey),
+    [selectedStageKey],
+  );
+  const selectedStageMeta = useMemo(
+    () => getLifecycleStageMeta(selectedStageKey),
+    [selectedStageKey],
+  );
+  const identityFacts = useMemo(
+    () => [
+      {
+        label: `${property.bedrooms} bed`,
+        icon: <BedDouble className="h-3.5 w-3.5" />,
+      },
+      {
+        label: reportData.identity.bathrooms,
+        icon: <Bath className="h-3.5 w-3.5" />,
+      },
+      {
+        label: reportData.identity.parking,
+        icon: <CarFront className="h-3.5 w-3.5" />,
+      },
+      {
+        label: reportData.identity.landSize,
+        icon: <Ruler className="h-3.5 w-3.5" />,
+      },
+    ],
+    [property.bedrooms, reportData.identity.bathrooms, reportData.identity.landSize, reportData.identity.parking],
+  );
+
+  const evidenceModules = useMemo(
+    () => ({
+      overview: [
+        reportData.modules.propertyFacts,
+        reportData.modules.saleProcessTiming,
+        reportData.modules.planningConstraints,
+      ],
+      property: [
+        reportData.modules.propertyFacts,
+        reportData.modules.conditionQuality,
+        reportData.modules.defectsMaintenance,
+      ],
+      context: [
+        reportData.modules.environmentLivability,
+        reportData.modules.locationAmenity,
+      ],
+      planning: [
+        reportData.modules.planningConstraints,
+        reportData.modules.saleProcessTiming,
+      ],
+      financial: [
+        reportData.modules.financialInvestment,
+        reportData.modules.saleProcessTiming,
+      ],
+      documents: [
+        reportData.modules.documentsInterpretation,
+        reportData.modules.referenceProvenance,
+      ],
+    }),
+    [reportData],
+  );
+
+  const activeTabSummary = useMemo(() => {
+    switch (activeEvidenceTab) {
+      case "overview":
+        return {
+          title: "Stage-aware overview",
+          description:
+            "Start with the evidence that matters most right now, then drill deeper only where conviction still depends on it.",
+        };
+      case "visual":
+        return {
+          title: "Visual evidence",
+          description:
+            "Aerial context comes first, then map orientation, then listing details. Context outranks staging here.",
+        };
+      case "property":
+        return {
+          title: "Property fundamentals",
+          description:
+            "This tab holds the structural facts, condition story, and defect signals that support or weaken the current recommendation.",
+        };
+      case "context":
+        return {
+          title: "Location context",
+          description:
+            "Use this to understand suburb fit, daily movement, amenity, and surrounding livability rather than relying on listing mood.",
+        };
+      case "planning":
+        return {
+          title: "Planning and constraints",
+          description:
+            "This is where you pressure-test the upside against zoning, overlays, flood, heritage, and timing-driven planning risk.",
+        };
+      case "financial":
+        return {
+          title: "Financial support",
+          description:
+            "Numbers matter here as supporting evidence for price discipline, offer readiness, and downside protection.",
+        };
+      case "documents":
+        return {
+          title: "Documents and reference",
+          description:
+            "Uploaded files, missing interpretation, and raw provenance stay together here so they are complete but do not steal first-screen attention.",
+        };
+      default:
+        return {
+          title: "Evidence hub",
+          description:
+            "This is the complete evidence set for the property, organised by buyer decision value rather than backend schema.",
+        };
+    }
+  }, [activeEvidenceTab]);
 
   const handleSend = (rawText?: string) => {
     const text = (rawText ?? input).trim();
@@ -227,6 +514,41 @@ export function PropertyWorkspacePage({
     handleSend(initialMessage);
   }, [initialMessage]);
 
+  useEffect(() => {
+    const currentStage =
+      WORKSPACE_STAGE_FLOW.find(
+        (stage) => stage.label === reportData.workflow.lifecycleStage,
+      )?.key ?? "shortlisted";
+    setCurrentStageKey(currentStage);
+    setSelectedStageKey(currentStage);
+  }, [reportData.workflow.lifecycleStage]);
+
+  useEffect(() => {
+    const currentStageLabel =
+      WORKSPACE_STAGE_FLOW.find((stage) => stage.key === currentStageKey)?.label ??
+      "Shortlisted";
+    setActiveEvidenceTab(getDefaultEvidenceTab(currentStageLabel));
+  }, [currentStageKey]);
+
+  const scrollTimeline = (direction: "left" | "right") => {
+    timelineScrollRef.current?.scrollBy({
+      left: direction === "left" ? -260 : 260,
+      behavior: "smooth",
+    });
+  };
+
+  useEffect(() => {
+    const stageButton = timelineScrollRef.current?.querySelector<HTMLButtonElement>(
+      `[data-stage-key="${selectedStageKey}"]`,
+    );
+
+    stageButton?.scrollIntoView({
+      behavior: "smooth",
+      inline: "center",
+      block: "nearest",
+    });
+  }, [selectedStageKey]);
+
   return (
     <div className="relative z-10 min-h-screen">
       <header className="px-4 py-5 md:px-7">
@@ -251,16 +573,6 @@ export function PropertyWorkspacePage({
               Back to dashboard
             </Link>
           </Button>
-          <Button
-            asChild
-            variant="outline"
-            className="rounded-full border-gray-300 bg-white/80 text-gray-900 hover:bg-white"
-          >
-            <Link href={`/chat?message=${encodeURIComponent(`I want to ask a general question unrelated to ${property.address}.`)}`}>
-              Open general chat
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </Button>
         </div>
 
         <section className="overflow-hidden rounded-[34px] border border-white/80 bg-white/82 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl">
@@ -283,10 +595,7 @@ export function PropertyWorkspacePage({
                 </div>
               </div>
               <div className="absolute bottom-6 left-6 right-6">
-                <div className="text-[11px] uppercase tracking-[0.28em] text-white/68">
-                  Workspace context
-                </div>
-                <h1 className="mt-3 text-3xl tracking-tight text-white md:text-4xl">
+                <h1 className="text-3xl tracking-tight text-white md:text-4xl">
                   {property.address}
                 </h1>
                 <p className="mt-1 text-sm text-white/72 md:text-base">
@@ -306,21 +615,9 @@ export function PropertyWorkspacePage({
                 <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
                   {property.propertyType}
                 </span>
-                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
-                  {property.bedrooms} bed
-                </span>
-                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
-                  {reportData.identity.bathrooms}
-                </span>
-                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
-                  {reportData.identity.parking}
-                </span>
-                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
-                  {reportData.identity.landSize}
-                </span>
-                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
-                  {reportData.workflow.lifecycleStage}
-                </span>
+                {identityFacts.map((fact) => (
+                  <IdentityFactChip key={fact.label} icon={fact.icon} label={fact.label} />
+                ))}
                 <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
                   {reportData.workflow.reportStatus}
                 </span>
@@ -331,11 +628,11 @@ export function PropertyWorkspacePage({
 
               <article id="purchase" className="mt-6 rounded-[28px] border border-gray-200 bg-[#fffdf8] p-5 md:p-6">
                 <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                  Summary decision
+                  Decision
                 </div>
-                <h2 className="mt-3 text-3xl tracking-tight text-gray-950">
-                  {property.verdict}
-                </h2>
+                <div className="mt-3 inline-flex rounded-full border border-gray-200 bg-white px-3 py-1.5 text-sm font-medium text-gray-800">
+                  {getSimpleDecisionLabel(property.verdictTone)}
+                </div>
                 <p className="mt-4 text-base leading-7 text-gray-800 md:text-lg">
                   {property.reason}
                 </p>
@@ -343,44 +640,42 @@ export function PropertyWorkspacePage({
                 <div className="mt-5 grid gap-3 md:grid-cols-2">
                   <div className="rounded-[22px] border border-gray-200 bg-white p-4">
                     <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                      Why this stays in play
+                      Highlights
                     </div>
-                    <p className="mt-3 text-sm leading-6 text-gray-700">
-                      {reportData.decision.why}
-                    </p>
+                    <div className="mt-3 space-y-2">
+                      {reportData.decision.highlights.slice(0, 2).map((item) => (
+                        <p key={item} className="text-sm leading-6 text-gray-700">
+                          {item}
+                        </p>
+                      ))}
+                    </div>
                   </div>
                   <div className="rounded-[22px] border border-amber-200 bg-amber-50/80 p-4">
                     <div className="text-[11px] uppercase tracking-[0.24em] text-amber-800/70">
-                      Biggest risk
+                      Concerns
                     </div>
-                    <p className="mt-3 text-sm leading-6 text-amber-900">
-                      {reportData.decision.biggestRisk}
-                    </p>
+                    <div className="mt-3 space-y-2">
+                      {concernPoints.slice(0, 2).map((item) => (
+                        <p key={item} className="text-sm leading-6 text-amber-950">
+                          {item}
+                        </p>
+                      ))}
+                    </div>
                   </div>
-                </div>
-
-                <div className="mt-5 rounded-[22px] border border-gray-200 bg-white p-4">
-                  <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                    Current stage
-                  </div>
-                  <div className="mt-3 text-base font-medium tracking-tight text-gray-950">
-                    {reportData.workflow.lifecycleStage}
-                  </div>
-                  <p className="mt-3 text-sm leading-6 text-gray-700">
-                    {reportData.workflow.proceedSummary}
-                  </p>
                 </div>
 
                 <div className="mt-5 flex flex-wrap gap-3">
-                  <Button
-                    asChild
-                    className="rounded-full bg-gray-950 text-white hover:bg-gray-800"
-                  >
-                    <Link href="#proceed">
-                      {reportData.workflow.primaryCtaLabel}
-                      <ArrowUpRight className="h-4 w-4" />
-                    </Link>
-                  </Button>
+                  {reportData.workflow.reportStatus === "Report not purchased" ? (
+                    <Button
+                      asChild
+                      className="rounded-full bg-gray-950 text-white hover:bg-gray-800"
+                    >
+                      <Link href="#report-summary">
+                        Full access
+                        <ArrowUpRight className="h-4 w-4" />
+                      </Link>
+                    </Button>
+                  ) : null}
                   <Button
                     type="button"
                     variant="outline"
@@ -388,7 +683,7 @@ export function PropertyWorkspacePage({
                     className="rounded-full border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
                   >
                     <Heart className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
-                    {isSaved ? "Saved to watch" : "Save to watch"}
+                    {isSaved ? "Watched" : "Watch"}
                   </Button>
                   <Button
                     asChild
@@ -406,128 +701,351 @@ export function PropertyWorkspacePage({
           </div>
         </section>
 
-        <section className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
-          <div className="space-y-6">
-            <article className="rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
-              <div className="grid gap-4 md:grid-cols-2">
-                <div>
-                  <div className="flex items-center gap-3">
-                    <Sparkles className="h-5 w-5 text-gray-500" />
-                    <div>
-                      <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                        Highlights
-                      </div>
-                      <p className="mt-1 text-sm leading-6 text-gray-600">
-                        The strongest reasons this property still makes sense.
-                      </p>
-                    </div>
+        <section className="mt-6 grid min-w-0 gap-6 2xl:grid-cols-[minmax(0,1fr)_420px]">
+          <div className="min-w-0 space-y-6">
+            <article className="w-full min-w-0 max-w-full overflow-hidden rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
+              <div className="min-w-0 max-w-full">
+                <div className="flex items-center justify-between gap-4">
+                  <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
+                    Current stage
                   </div>
-                  <div className="mt-5 space-y-3">
-                    {reportData.decision.highlights.slice(0, 3).map((insight) => (
-                      <div
-                        key={insight}
-                        className="rounded-[22px] border border-gray-200 bg-white/90 p-4 text-sm leading-6 text-gray-700"
-                      >
-                        {insight}
-                      </div>
-                    ))}
+                  <div className="hidden items-center gap-2 md:flex">
+                    <button
+                      type="button"
+                      onClick={() => scrollTimeline("left")}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-gray-300 hover:text-gray-950"
+                      aria-label="Scroll stages left"
+                    >
+                      <ChevronLeft className="h-4 w-4" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => scrollTimeline("right")}
+                      className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-700 transition hover:border-gray-300 hover:text-gray-950"
+                      aria-label="Scroll stages right"
+                    >
+                      <ChevronRight className="h-4 w-4" />
+                    </button>
                   </div>
                 </div>
+                <div
+                  ref={timelineScrollRef}
+                  className="mt-4 w-full max-w-full overflow-x-auto pb-2"
+                >
+                  <div className="flex min-w-max items-center gap-2">
+                    {WORKSPACE_STAGE_FLOW.map((stage, index) => {
+                      const isCurrent = index === currentStageIndex;
+                      const isComplete = index < currentStageIndex;
+                      const isSelected = index === selectedStageIndex;
 
-                <div>
-                  <div className="flex items-center gap-3">
-                    <ShieldAlert className="h-5 w-5 text-gray-500" />
-                    <div>
-                      <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                        Concerns
-                      </div>
-                      <p className="mt-1 text-sm leading-6 text-gray-600">
-                        The issues that could still change your conviction.
-                      </p>
-                    </div>
-                  </div>
-                  <div className="mt-5 space-y-3">
-                    {concernPoints.map((concern) => (
-                      <div
-                        key={concern}
-                        className="rounded-[22px] border border-amber-200 bg-amber-50/70 p-4 text-sm leading-6 text-amber-950"
-                      >
-                        {concern}
-                      </div>
-                    ))}
+                      return (
+                        <div key={stage.key} className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedStageKey(stage.key)}
+                            data-stage-key={stage.key}
+                            className={`flex items-center gap-3 rounded-full border px-3 py-2 transition ${
+                              isSelected
+                                ? "border-gray-950 bg-gray-950 text-white"
+                                : "border-gray-200 bg-white text-gray-700 hover:border-gray-300"
+                            }`}
+                          >
+                            <span
+                              className={`h-2.5 w-2.5 rounded-full ${
+                                isCurrent || isComplete ? "bg-emerald-500" : "bg-gray-300"
+                              }`}
+                            />
+                            <span
+                              className={`text-sm ${
+                                isSelected
+                                  ? "font-medium text-white"
+                                  : isCurrent
+                                    ? "font-medium text-gray-950"
+                                    : "text-gray-600"
+                              }`}
+                            >
+                              {stage.label}
+                            </span>
+                          </button>
+                          {index < WORKSPACE_STAGE_FLOW.length - 1 ? (
+                            <div className="h-px w-8 bg-gray-300" />
+                          ) : null}
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               </div>
-            </article>
 
-            <article
-              id="proceed"
-              className="rounded-[34px] bg-gray-950 p-6 text-white shadow-[0_20px_70px_-34px_rgba(15,23,42,0.4)] md:p-8"
-            >
-                  <div className="flex items-center gap-3">
-                    <CheckCircle2 className="h-5 w-5 text-white/72" />
-                    <div>
-                      <div className="text-[11px] uppercase tracking-[0.28em] text-white/55">
-                        {reportData.workflow.proceedTitle}
-                      </div>
-                      <p className="mt-1 text-sm leading-6 text-white/68">
-                        {reportData.workflow.proceedSummary}
-                      </p>
+              <div className="mt-6 rounded-[26px] border border-gray-200 bg-[#fffdf8] p-5">
+                <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                  Action
+                </div>
+                <div className="mt-3 text-xl font-medium tracking-tight text-gray-950">
+                  {selectedStageMeta.primaryCtaLabel}
+                </div>
+                  <p className="mt-3 text-sm leading-6 text-gray-700">
+                    {selectedStageMeta.proceedSummary}
+                  </p>
+                <div className="mt-4 space-y-2">
+                  {selectedStageMeta.checklist.slice(0, 2).map((check) => (
+                    <div
+                      key={check}
+                      className="rounded-[18px] border border-gray-200 bg-white px-3 py-3 text-sm leading-6 text-gray-700"
+                    >
+                      {check}
                     </div>
-                  </div>
-              <div className="mt-5 grid gap-3">
-                {reportChecks.map((check) => (
-                  <div
-                    key={check}
-                    className="rounded-[22px] border border-white/12 bg-white/8 p-4 text-sm leading-6 text-white/82"
+                  ))}
+                </div>
+                <div className="mt-4 flex flex-wrap gap-3">
+                  <Button
+                    asChild
+                    className="rounded-full bg-gray-950 text-white hover:bg-gray-800"
                   >
-                    {check}
-                  </div>
-                ))}
+                    <Link href="#report-summary">
+                      {selectedStageMeta.primaryCtaLabel}
+                      <ArrowUpRight className="h-4 w-4" />
+                    </Link>
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setCurrentStageKey(selectedStageKey)}
+                    className="rounded-full border-gray-300 bg-white text-gray-700 hover:bg-gray-50"
+                  >
+                    {selectedStageIndex === currentStageIndex ? "Current stage" : "Move to this stage"}
+                  </Button>
+                </div>
               </div>
             </article>
 
             <article
               id="report-summary"
-              className="rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8"
+              className="w-full min-w-0 max-w-full overflow-hidden rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8"
             >
               <div className="flex items-center gap-3">
                 <FileText className="h-5 w-5 text-gray-500" />
                 <div>
                   <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                    Structured report
+                    Evidence hub
                   </div>
                   <p className="mt-1 text-sm leading-6 text-gray-600">
-                    Structured data lives here in stable modules so the page can grow without turning into a schema dump.
+                    Complete property evidence lives in tabs so the page stays comprehensive without collapsing into one long listing-style scroll.
                   </p>
                 </div>
               </div>
-              <div className="mt-5 grid gap-3 md:grid-cols-2">
-                {primaryModules.map((module) => (
-                  <StructuredModuleCard key={module.id} module={module} />
-                ))}
-              </div>
-            </article>
+              <div className="mt-5 flex flex-wrap gap-2">
+                {EVIDENCE_TABS.map((tab) => {
+                  const isActive = activeEvidenceTab === tab.id;
 
-            <article className="rounded-[34px] border border-white/80 bg-white/82 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
-              <div className="flex items-center gap-3">
-                <FileText className="h-5 w-5 text-gray-500" />
-                <div>
-                  <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
-                    Reference & provenance
-                  </div>
-                  <p className="mt-1 text-sm leading-6 text-gray-600">
-                    Lower-priority listing metadata stays available without pulling attention away from the decision.
-                  </p>
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveEvidenceTab(tab.id)}
+                      className={`rounded-full border px-4 py-2.5 text-sm font-medium transition ${
+                        isActive
+                          ? "border-gray-950 bg-gray-950 text-white"
+                          : "border-gray-200 bg-white text-gray-600 hover:border-gray-300 hover:text-gray-900"
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <div className="mt-5 rounded-[26px] border border-gray-200 bg-[#fffdf8] p-5">
+                <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                  {activeTabSummary.title}
                 </div>
+                <p className="mt-2 text-sm leading-6 text-gray-700">
+                  {activeTabSummary.description}
+                </p>
               </div>
-              <div className="mt-5">
-                <StructuredModuleCard module={reportData.modules.referenceProvenance} />
-              </div>
+
+              {activeEvidenceTab === "overview" ? (
+                <div className="mt-5 space-y-5">
+                  <div className="grid gap-3 md:grid-cols-3">
+                    <EvidenceSummaryCard
+                      label="Current focus"
+                      value={reportData.workflow.proceedSummary}
+                    />
+                    <EvidenceSummaryCard
+                      label="Strongest supporting signal"
+                      value={reportData.decision.highlights[0] ?? property.reason}
+                    />
+                    <EvidenceSummaryCard
+                      label="Main unknown to clear"
+                      value={reportData.proceed.checklist[0] ?? reportData.decision.biggestRisk}
+                      tone="caution"
+                    />
+                  </div>
+                  <div className="grid gap-4 md:grid-cols-2">
+                    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                      <div className="flex items-center gap-3">
+                        <Sparkles className="h-5 w-5 text-gray-500" />
+                        <div>
+                          <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
+                            Highlights
+                          </div>
+                          <p className="mt-1 text-sm leading-6 text-gray-600">
+                            The strongest reasons this property still makes sense.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-5 space-y-3">
+                        {reportData.decision.highlights.slice(0, 3).map((insight) => (
+                          <div
+                            key={insight}
+                            className="rounded-[22px] border border-gray-200 bg-[#fffdf8] p-4 text-sm leading-6 text-gray-700"
+                          >
+                            {insight}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="rounded-[26px] border border-amber-200 bg-amber-50/60 p-5">
+                      <div className="flex items-center gap-3">
+                        <ShieldAlert className="h-5 w-5 text-amber-700/80" />
+                        <div>
+                          <div className="text-[11px] uppercase tracking-[0.28em] text-amber-800/70">
+                            Concerns
+                          </div>
+                          <p className="mt-1 text-sm leading-6 text-amber-900/80">
+                            The issues that could still change your conviction.
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-5 space-y-3">
+                        {concernPoints.map((concern) => (
+                          <div
+                            key={concern}
+                            className="rounded-[22px] border border-amber-200 bg-white/60 p-4 text-sm leading-6 text-amber-950"
+                          >
+                            {concern}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {evidenceModules.overview.map((module) => (
+                      <StructuredModuleCard key={module.id} module={module} />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {activeEvidenceTab === "visual" ? (
+                <div className="mt-5 space-y-5">
+                  <div className="grid gap-3 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+                    <VisualImageCard
+                      title="Aerial context"
+                      caption="This stays first because it shows how the property sits in the real world before listing styling starts to shape the story."
+                      imageUrl={property.overviewImageUrl}
+                    />
+                    <VisualMapCard property={property} reportData={reportData} />
+                  </div>
+                  <div className="rounded-[26px] border border-gray-200 bg-white p-4">
+                    <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                      Listing details
+                    </div>
+                    <p className="mt-2 text-sm leading-6 text-gray-700">
+                      Listing imagery still matters, but it sits behind context. Use it to inspect finish, layout feel, and exterior cues after you understand the property&apos;s position.
+                    </p>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                      <VisualImageCard
+                        title="Exterior detail"
+                        caption="Facade and street-level read."
+                        imageUrl={property.imageUrl}
+                        imageClassName="object-left"
+                      />
+                      <VisualImageCard
+                        title="Listing hero"
+                        caption="Primary marketing shot."
+                        imageUrl={property.imageUrl}
+                      />
+                      <VisualImageCard
+                        title="Close detail"
+                        caption="Secondary angle for finish cues."
+                        imageUrl={property.imageUrl}
+                        imageClassName="object-right"
+                      />
+                    </div>
+                  </div>
+                </div>
+              ) : null}
+
+              {activeEvidenceTab === "property" ? (
+                <div className="mt-5 grid gap-3 md:grid-cols-2">
+                  {evidenceModules.property.map((module) => (
+                    <StructuredModuleCard key={module.id} module={module} />
+                  ))}
+                </div>
+              ) : null}
+
+              {activeEvidenceTab === "context" ? (
+                <div className="mt-5 grid gap-3 md:grid-cols-2">
+                  {evidenceModules.context.map((module) => (
+                    <StructuredModuleCard key={module.id} module={module} />
+                  ))}
+                </div>
+              ) : null}
+
+              {activeEvidenceTab === "planning" ? (
+                <div className="mt-5 space-y-5">
+                  <EvidenceSummaryCard
+                    label="Planning posture"
+                    value={`${reportData.modules.planningConstraints.rows[0]?.value}. ${reportData.modules.planningConstraints.rows[1]?.value}. ${reportData.modules.planningConstraints.rows[2]?.value}.`}
+                    tone="caution"
+                  />
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {evidenceModules.planning.map((module) => (
+                      <StructuredModuleCard key={module.id} module={module} />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {activeEvidenceTab === "financial" ? (
+                <div className="mt-5 space-y-5">
+                  <div className="grid gap-3 md:grid-cols-2">
+                    <EvidenceSummaryCard
+                      label="Price discipline"
+                      value={`${property.price}. ${reportData.modules.financialInvestment.rows[2]?.value}.`}
+                    />
+                    <EvidenceSummaryCard
+                      label="Offer readiness"
+                      value={reportData.workflow.proceedSummary}
+                    />
+                  </div>
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {evidenceModules.financial.map((module) => (
+                      <StructuredModuleCard key={module.id} module={module} />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
+
+              {activeEvidenceTab === "documents" ? (
+                <div className="mt-5 space-y-5">
+                  <EvidenceSummaryCard
+                    label="Current document posture"
+                    value={reportData.modules.documentsInterpretation.summary}
+                    tone="caution"
+                  />
+                  <div className="grid gap-3 md:grid-cols-2">
+                    {evidenceModules.documents.map((module) => (
+                      <StructuredModuleCard key={module.id} module={module} />
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </article>
           </div>
 
-          <aside id="property-chat" className="xl:sticky xl:top-6 xl:self-start">
+          <aside id="property-chat" className="2xl:sticky 2xl:top-6 2xl:self-start">
             <div className="rounded-[34px] border border-white/80 bg-white/88 p-6 shadow-[0_20px_70px_-34px_rgba(15,23,42,0.2)] backdrop-blur-xl md:p-8">
               <div className="flex items-center justify-between gap-3">
                 <div>

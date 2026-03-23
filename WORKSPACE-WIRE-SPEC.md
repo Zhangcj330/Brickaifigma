@@ -8,9 +8,9 @@
 ## Priority Order
 1. property identity rail
 2. summary decision hero
-3. highlights vs concerns
+3. stage timeline + next action
 4. what you need to do to proceed
-5. report / evidence blocks
+5. evidence hub tabs
 6. property chat
 
 ## Desktop Layout
@@ -20,14 +20,16 @@
   - open general chat
 - hero shell
   - left: square overview image
-  - right: identity rail + summary decision + one next move + action row
+  - right: identity rail + summary decision + save/chat actions
+- stage timeline row
+  - lifecycle timeline
+  - next action card sits directly below the timeline with action summary and primary CTA
 - content shell
   - main column
-    - highlights vs concerns
     - what you need to do to proceed
-    - report summary / evidence
+    - evidence hub
   - side column
-    - property-bound chat
+    - property-bound chat on very wide desktop only
 
 ## Mobile Layout
 - utility row stacks
@@ -37,7 +39,9 @@
 - action row wraps but keeps one primary CTA first
 - highlights vs concerns becomes single-column stack
 - proceed section stays above report details
+- evidence hub becomes horizontal scroll tabs with tab-specific content
 - chat moves below main content
+- tablet and standard desktop should keep `Current stage` and `Evidence hub` full width, matching the hero above
 
 ## Component Tree
 - `WorkspaceShell`
@@ -46,9 +50,12 @@
 - `PropertyIdentityRail`
 - `SummaryDecisionCard`
 - `HeroActionRow`
-- `HighlightsConcernsGrid`
+- `StageTimeline`
+- `StageActionCard`
 - `ProceedChecklist`
-- `ReportEvidenceStack`
+- `EvidenceHub`
+- `EvidenceTabBar`
+- `EvidenceTabPanel`
 - `PropertyChatPanel`
 
 ## Property Identity Rail
@@ -69,38 +76,40 @@
 ## Summary Decision Hero
 - Type: dominant decision card
 - Contents:
-  - label: `Summary decision`
-  - verdict chip
+  - label: `Decision`
+  - simple decision chip
   - one-line summary decision
-  - `Why this is promising`
-  - `Biggest risk`
-  - `Next move`
+  - `Highlights`
+  - `Concerns`
 - Rules:
   - this is the first thing the user should understand
+  - stage should not live inside this widget
   - score is supporting only
-  - risk must be visible in first screen, not buried
+  - use simpler decision language than the long canonical verdict label when needed
 
 ## Hero Action Row
-- Type: primary + secondary action cluster
+- Type: secondary action cluster
 - Contents:
-  - primary CTA: proceed action
   - secondary: `Save to watch`
-  - secondary: `Jump to chat`
+  - secondary: `Chat`
 - Rules:
-  - proceed CTA is visually dominant
-  - save and chat are visible but subordinate
-  - do not give all three equal weight
+  - these actions support the decision card
+  - the stage CTA belongs in the stage timeline card, not here
 
-## Highlights vs Concerns
-- Type: two-column comparison block on desktop
-- Left:
-  - 2-3 strongest reasons to keep this property in play
-- Right:
-  - 2-3 strongest concerns / risks / unknowns
+## Stage Timeline
+- Type: horizontal buyer-journey timeline
+- Contents:
+  - current lifecycle stage
+  - completed stages
+  - upcoming stages
+  - stage-specific primary action
 - Rules:
-  - this is a fast judgment layer
-  - keep entries short and scannable
-  - do not replace the fuller proceed / risk section below
+  - the timeline explains where the buyer is in the journey
+  - the next action card should sit beside or under the timeline
+  - desktop timeline width should be capped; if it overflows, it scrolls horizontally
+  - users can click any stage, including earlier ones, to review or return to that stage
+  - tablet and desktop should expose left/right scroll controls for the stage rail
+  - the action card should describe the selected stage without repeating the stage label as the main heading
 
 ## What You Need To Do To Proceed
 - Type: checklist / action module
@@ -112,15 +121,22 @@
   - should answer: "what do I need to do before I can keep going?"
   - action phrasing should be direct and specific
 
-## Report / Evidence Stack
-- Type: modular structured cards
-- Contents:
-  - report summary
-  - risk posture / evidence posture
-  - optional extracted snippets later
+## Evidence Hub
+- Type: tabbed evidence container
+- Tabs:
+  - `Overview`
+  - `Visual`
+  - `Property`
+  - `Context`
+  - `Planning`
+  - `Financial`
+  - `Documents`
 - Rules:
-  - feels like a structured readout
-  - supports the decision, does not outrank it
+  - all complete evidence should live here
+  - tabs keep the page comprehensive without turning it into a single long report
+  - the current stage should choose the default tab
+  - every tab starts with a short summary before deeper detail
+  - `Overview` should contain the full `Highlights` and `Concerns` blocks
 
 ## Property Chat Panel
 - Type: contextual support panel

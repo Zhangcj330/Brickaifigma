@@ -1,0 +1,89 @@
+# Workspace Evidence Hub Tabs
+
+## Purpose
+- The workspace should not become one long report scroll.
+- Upper sections handle judgment and action.
+- The Evidence Hub holds the full evidence set behind stable tabs.
+
+## Page Order
+1. Property identity and summary decision hero
+2. Highlights vs concerns
+3. Proceed / what to do next
+4. Evidence Hub tabs
+5. Property chat
+
+## Evidence Hub Tabs
+- `Overview`
+- `Visual`
+- `Property`
+- `Context`
+- `Planning`
+- `Financial`
+- `Documents`
+
+## Tab Roles
+
+### Overview
+- Stage-aware summary
+- Current focus
+- Strongest supporting signal
+- Main unknown to clear
+- Highlights
+- Concerns
+- Key modules:
+  - property facts
+  - sale process and timing
+  - planning constraints
+
+### Visual
+- Aerial / top-down image first
+- Map and orientation second
+- Listing detail images after context
+- Rule:
+  - context outranks staging
+
+### Property
+- Structural facts
+- Condition and quality
+- Defects and maintenance
+
+### Context
+- Environment and livability
+- Location and amenity
+- Movement, suburb fit, daily rhythm
+
+### Planning
+- Zoning
+- Overlays
+- Flood and heritage
+- Planning posture and constraints
+
+### Financial
+- Guide price
+- Rent and yield support
+- Comparable-value framing
+- Offer readiness support
+
+### Documents
+- Document interpretation
+- Missing items
+- Reference and provenance
+- Raw completeness without first-screen attention theft
+
+## Default Tab By Stage
+- `Shortlisted` -> `Overview`
+- `Reviewing report` -> `Property`
+- `Ready for inspection` -> `Visual`
+- `Needs further checks` -> `Documents`
+- `Preparing offer` -> `Financial`
+- `Under contract` -> `Documents`
+- `Pre-settlement` -> `Overview`
+- `Settled` -> `Overview`
+
+## Visual Priority Rule
+1. Aerial / top-down
+2. Map / boundary / orientation
+3. Floorplan
+4. Listing detail imagery
+
+This keeps the workspace grounded in buyer context rather than drifting back toward portal-style browsing.

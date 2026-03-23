@@ -231,22 +231,27 @@ This means:
 - Preferred order:
   1. property identity rail
   2. summary decision hero
-  3. highlights vs concerns
+  3. stage timeline + next action
   4. what you need to do to proceed
   5. report / evidence
   6. property-bound chat
 - The hero should answer, above the fold:
   - what this property is
   - what we think
-  - what lifecycle stage this property is in
-  - whether the report has been purchased
   - why
-  - biggest risk
-  - one next move
-- Hero actions should follow one clear hierarchy:
-  - primary proceed CTA
-  - secondary `Save to watch`
-  - secondary `Jump to chat`
+  - highlights
+  - concerns
+- Lifecycle stage should be represented in a separate timeline / journey component, not inside the decision card
+- The stage timeline should have a fixed visible width on desktop and allow horizontal scrolling when needed
+- Users should be able to click any stage, including earlier stages, to revisit that part of the journey
+- Tablet and desktop should expose explicit left/right controls for the stage rail
+- The stage action card should focus on the action itself, not repeat the selected stage label as its headline
+- Tablet and standard desktop widths should keep the stage and evidence sections full width, matching the hero; only very wide screens should push chat into a side column
+- Hero actions should be secondary only:
+  - `Save to watch`
+  - `Chat`
+- The stage timeline owns the primary proceed CTA
+- `Highlights` and `Concerns` should live inside the `Overview` evidence tab, not as a competing top-level page section
 - As data grows, do not create a new top-level section for each source object.
 - Stable report modules should stay buyer-readable:
   - property facts
@@ -259,6 +264,21 @@ This means:
   - sale process and timing
   - documents and interpretation
   - reference and provenance
+- Evidence should live in a tabbed `Evidence Hub`, not one uninterrupted report stack
+- Preferred tabs:
+  - `Overview`
+  - `Visual`
+  - `Property`
+  - `Context`
+  - `Planning`
+  - `Financial`
+  - `Documents`
+- Lifecycle stage should choose the default evidence tab
+- Visual priority inside the Evidence Hub:
+  - aerial / top-down
+  - map / orientation / boundary
+  - floorplan
+  - listing detail images
 - Lifecycle stages:
   - `Shortlisted`
   - `Reviewing report`

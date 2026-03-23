@@ -53,7 +53,7 @@ Every field should answer one of these:
 - Question answered:
   - what detailed facts support the decision
   - where exactly do the strengths and risks come from
-- Placement: core body of the page
+- Placement: core body of the page, inside the Evidence Hub
 - Typical contents:
   - property facts
   - condition and quality
@@ -213,9 +213,36 @@ Not every module should have equal visual weight.
 2. summary decision hero
 3. highlights vs concerns
 4. what you need to do to proceed
-5. report modules
+5. evidence hub tabs
 6. property-bound chat
 7. reference / raw details
+
+## Evidence Hub
+
+The Diagnostic and Reference layers should be delivered through a stable tab system rather than one long vertical report.
+
+### Stable Tabs
+- `Overview`
+- `Visual`
+- `Property`
+- `Context`
+- `Planning`
+- `Financial`
+- `Documents`
+
+### Tab Logic
+- tabs hold the full evidence set
+- the current lifecycle stage determines the default tab
+- tabs do not replace the page hierarchy above them
+- each tab should open with a short summary, then reveal structured cards, rows, or galleries
+
+### Visual Priority Within The Evidence Hub
+1. aerial / top-down
+2. map / orientation / boundary
+3. floorplan
+4. listing detail images
+
+This prevents the workspace from drifting back toward portal-style listing emphasis.
 
 ## Rules For New Data
 
