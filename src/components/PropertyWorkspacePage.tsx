@@ -2,6 +2,7 @@
 
 import { type ReactNode, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
+import { Area, AreaChart, CartesianGrid, Line, LineChart, XAxis, YAxis } from "recharts";
 import {
   ArrowLeft,
   ArrowUpRight,
@@ -19,6 +20,11 @@ import {
   Sparkles,
 } from "lucide-react";
 import { AppNavigator } from "@/src/components/AppNavigator";
+import {
+  ChartContainer,
+  ChartTooltip,
+  ChartTooltipContent,
+} from "@/src/components/ui/chart";
 import { Badge } from "@/src/components/ui/badge";
 import { Button } from "@/src/components/ui/button";
 import {
@@ -63,7 +69,7 @@ const EVIDENCE_TABS = [
   { id: "overview", label: "Overview" },
   { id: "visual", label: "Visual" },
   { id: "property", label: "Property" },
-  { id: "context", label: "Context" },
+  { id: "context", label: "Location" },
   { id: "planning", label: "Planning" },
   { id: "financial", label: "Financial" },
   { id: "documents", label: "Documents" },
@@ -320,6 +326,80 @@ function VisualMapCard({
   );
 }
 
+function RecentSaleCard({
+  sale,
+}: {
+  sale: ReturnType<typeof getPropertyReportData>["financial"]["recentSales"][number];
+}) {
+  return (
+    <div className="overflow-hidden rounded-[24px] border border-gray-200 bg-white">
+      <div className="aspect-[4/3] overflow-hidden">
+        <img
+          src={sale.imageUrl}
+          alt={sale.address}
+          className="h-full w-full object-cover"
+        />
+      </div>
+      <div className="border-t border-gray-200 p-4">
+        <div className="flex items-start justify-between gap-3">
+          <div>
+            <div className="text-sm font-medium leading-6 text-gray-950">{sale.address}</div>
+            <div className="mt-1 text-xs uppercase tracking-[0.18em] text-gray-400">
+              {sale.soldDate}
+            </div>
+          </div>
+          <div className="rounded-full border border-gray-200 bg-[#fffdf8] px-3 py-1 text-sm font-medium text-gray-900">
+            {sale.soldPrice}
+          </div>
+        </div>
+        <div className="mt-4 flex flex-wrap gap-2 text-xs text-gray-600">
+          <span className="rounded-full border border-gray-200 bg-white px-2.5 py-1">
+            {sale.propertyType}
+          </span>
+          <span className="rounded-full border border-gray-200 bg-white px-2.5 py-1">
+            {sale.bedrooms}
+          </span>
+          <span className="rounded-full border border-gray-200 bg-white px-2.5 py-1">
+            {sale.bathrooms}
+          </span>
+          <span className="rounded-full border border-gray-200 bg-white px-2.5 py-1">
+            {sale.parking}
+          </span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const MARKET_TREND_CHART_CONFIG = {
+  medianPrice: {
+    label: "Median price",
+    color: "#171614",
+  },
+  medianRent: {
+    label: "Median rent",
+    color: "#355B4C",
+  },
+} as const;
+
+const SUPPLY_DEMAND_CHART_CONFIG = {
+  supply: {
+    label: "Similar for sale",
+    color: "#A855F7",
+  },
+  demand: {
+    label: "Potential buyers",
+    color: "#7E22CE",
+  },
+} as const;
+
+const VACANCY_CHART_CONFIG = {
+  rate: {
+    label: "Vacancy rate",
+    color: "#2563EB",
+  },
+} as const;
+
 export function PropertyWorkspacePage({
   property,
   initialMessage,
@@ -419,10 +499,6 @@ export function PropertyWorkspacePage({
         reportData.modules.planningConstraints,
         reportData.modules.saleProcessTiming,
       ],
-      financial: [
-        reportData.modules.financialInvestment,
-        reportData.modules.saleProcessTiming,
-      ],
       documents: [
         reportData.modules.documentsInterpretation,
         reportData.modules.referenceProvenance,
@@ -430,59 +506,6 @@ export function PropertyWorkspacePage({
     }),
     [reportData],
   );
-
-  const activeTabSummary = useMemo(() => {
-    switch (activeEvidenceTab) {
-      case "overview":
-        return {
-          title: "Stage-aware overview",
-          description:
-            "Start with the evidence that matters most right now, then drill deeper only where conviction still depends on it.",
-        };
-      case "visual":
-        return {
-          title: "Visual evidence",
-          description:
-            "Aerial context comes first, then map orientation, then listing details. Context outranks staging here.",
-        };
-      case "property":
-        return {
-          title: "Property fundamentals",
-          description:
-            "This tab holds the structural facts, condition story, and defect signals that support or weaken the current recommendation.",
-        };
-      case "context":
-        return {
-          title: "Location context",
-          description:
-            "Use this to understand suburb fit, daily movement, amenity, and surrounding livability rather than relying on listing mood.",
-        };
-      case "planning":
-        return {
-          title: "Planning and constraints",
-          description:
-            "This is where you pressure-test the upside against zoning, overlays, flood, heritage, and timing-driven planning risk.",
-        };
-      case "financial":
-        return {
-          title: "Financial support",
-          description:
-            "Numbers matter here as supporting evidence for price discipline, offer readiness, and downside protection.",
-        };
-      case "documents":
-        return {
-          title: "Documents and reference",
-          description:
-            "Uploaded files, missing interpretation, and raw provenance stay together here so they are complete but do not steal first-screen attention.",
-        };
-      default:
-        return {
-          title: "Evidence hub",
-          description:
-            "This is the complete evidence set for the property, organised by buyer decision value rather than backend schema.",
-        };
-    }
-  }, [activeEvidenceTab]);
 
   const handleSend = (rawText?: string) => {
     const text = (rawText ?? input).trim();
@@ -585,8 +608,8 @@ export function PropertyWorkspacePage({
               />
               <div className="absolute inset-0 bg-gradient-to-t from-black/62 via-black/18 to-black/8" />
               <div className="absolute left-6 right-6 top-6 flex items-start justify-between gap-3">
-                <Badge className={`rounded-full border px-3 py-1.5 backdrop-blur-md hover:bg-white/14 ${VERDICT_STYLES[property.verdictTone].badge}`}>
-                  {property.verdict}
+                <Badge className="rounded-full border border-white/20 bg-white/14 px-3 py-1.5 text-white backdrop-blur-md hover:bg-white/14">
+                  {reportData.workflow.reportStatus}
                 </Badge>
                 <div
                   className={`rounded-full border px-3 py-1.5 text-sm font-medium backdrop-blur-md ${VERDICT_STYLES[property.verdictTone].score}`}
@@ -618,9 +641,6 @@ export function PropertyWorkspacePage({
                 {identityFacts.map((fact) => (
                   <IdentityFactChip key={fact.label} icon={fact.icon} label={fact.label} />
                 ))}
-                <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-600">
-                  {reportData.workflow.reportStatus}
-                </span>
                 <span className="rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-500">
                   {reportData.identity.updatedAt}
                 </span>
@@ -829,9 +849,6 @@ export function PropertyWorkspacePage({
                   <div className="text-[11px] uppercase tracking-[0.28em] text-gray-400">
                     Evidence hub
                   </div>
-                  <p className="mt-1 text-sm leading-6 text-gray-600">
-                    Complete property evidence lives in tabs so the page stays comprehensive without collapsing into one long listing-style scroll.
-                  </p>
                 </div>
               </div>
               <div className="mt-5 flex flex-wrap gap-2">
@@ -854,15 +871,6 @@ export function PropertyWorkspacePage({
                   );
                 })}
               </div>
-              <div className="mt-5 rounded-[26px] border border-gray-200 bg-[#fffdf8] p-5">
-                <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
-                  {activeTabSummary.title}
-                </div>
-                <p className="mt-2 text-sm leading-6 text-gray-700">
-                  {activeTabSummary.description}
-                </p>
-              </div>
-
               {activeEvidenceTab === "overview" ? (
                 <div className="mt-5 space-y-5">
                   <div className="grid gap-3 md:grid-cols-3">
@@ -1010,20 +1018,281 @@ export function PropertyWorkspacePage({
 
               {activeEvidenceTab === "financial" ? (
                 <div className="mt-5 space-y-5">
-                  <div className="grid gap-3 md:grid-cols-2">
-                    <EvidenceSummaryCard
-                      label="Price discipline"
-                      value={`${property.price}. ${reportData.modules.financialInvestment.rows[2]?.value}.`}
-                    />
-                    <EvidenceSummaryCard
-                      label="Offer readiness"
-                      value={reportData.workflow.proceedSummary}
-                    />
+                  <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
+                    <div className="rounded-[24px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Guide price
+                      </div>
+                      <div className="mt-3 text-2xl font-medium tracking-tight text-gray-950">
+                        {reportData.financial.guidePrice}
+                      </div>
+                      <p className="mt-2 text-sm leading-6 text-gray-600">
+                        Seller-facing guide. Use it as context, not your final price discipline.
+                      </p>
+                    </div>
+
+                    <div className="rounded-[24px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Estimated price range
+                      </div>
+                      <div className="mt-3 text-2xl font-medium tracking-tight text-gray-950">
+                        {reportData.financial.estimatedPrice.display}
+                      </div>
+                      <p className="mt-2 text-sm leading-6 text-gray-600">
+                        Mid-point {reportData.financial.estimatedPrice.mid >= 1000
+                          ? `$${(reportData.financial.estimatedPrice.mid / 1000).toFixed(2)}m`
+                          : `$${reportData.financial.estimatedPrice.mid.toLocaleString()}k`}
+                      </p>
+                      <p className="mt-1 text-sm leading-6 text-gray-500">
+                        {reportData.financial.estimatedPrice.confidenceLabel} from {reportData.financial.estimatedPrice.comparableSalesCount} similar sales
+                      </p>
+                    </div>
+
+                    <div className="rounded-[24px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Estimated rent
+                      </div>
+                      <div className="mt-3 text-2xl font-medium tracking-tight text-gray-950">
+                        {reportData.financial.estimatedRent.display}
+                      </div>
+                      <p className="mt-2 text-sm leading-6 text-gray-600">
+                        Grounded in {reportData.financial.estimatedRent.listingsCount} comparable rental listings.
+                      </p>
+                    </div>
+
+                    <div className="rounded-[24px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Estimated rental yield
+                      </div>
+                      <div className="mt-3 text-2xl font-medium tracking-tight text-gray-950">
+                        {reportData.financial.estimatedRentalYield}
+                      </div>
+                      <p className="mt-2 text-sm leading-6 text-gray-600">
+                        Useful as support only. Yield should not outrank liveability, risk, or fit.
+                      </p>
+                    </div>
                   </div>
-                  <div className="grid gap-3 md:grid-cols-2">
-                    {evidenceModules.financial.map((module) => (
-                      <StructuredModuleCard key={module.id} module={module} />
-                    ))}
+
+                  <div className="grid gap-3 lg:grid-cols-2">
+                    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Median price trend
+                      </div>
+                      <div className="mt-2 text-2xl font-medium tracking-tight text-gray-950">
+                        {reportData.financial.estimatedPrice.mid >= 1000
+                          ? `$${(reportData.financial.estimatedPrice.mid / 1000).toFixed(2)}m`
+                          : `$${reportData.financial.estimatedPrice.mid.toLocaleString()}k`}
+                      </div>
+                      <p className="mt-1 text-sm leading-6 text-gray-600">
+                        5-year view based on {reportData.financial.priceTrend.salesCount} similar sales
+                      </p>
+                      <p className="mt-2 text-sm leading-6 text-emerald-700">
+                        Past 12 month growth: {reportData.financial.priceTrend.growthPct.toFixed(1)}%
+                      </p>
+                      <ChartContainer
+                        className="mt-4 h-[240px] w-full"
+                        config={MARKET_TREND_CHART_CONFIG}
+                      >
+                        <AreaChart data={reportData.financial.priceTrend.series} margin={{ left: 4, right: 4, top: 8 }}>
+                          <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                          <XAxis
+                            dataKey="period"
+                            axisLine={false}
+                            tickLine={false}
+                            tickMargin={10}
+                          />
+                          <YAxis
+                            axisLine={false}
+                            tickLine={false}
+                            tickMargin={10}
+                            tickFormatter={(value) => `$${value / 1000}m`}
+                          />
+                          <ChartTooltip
+                            cursor={false}
+                            content={<ChartTooltipContent indicator="line" />}
+                          />
+                          <Area
+                            dataKey="medianPrice"
+                            type="monotone"
+                            fill="var(--color-medianPrice)"
+                            fillOpacity={0.12}
+                            stroke="var(--color-medianPrice)"
+                            strokeWidth={2}
+                          />
+                        </AreaChart>
+                      </ChartContainer>
+                    </div>
+
+                    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Median rent trend
+                      </div>
+                      <div className="mt-2 text-2xl font-medium tracking-tight text-gray-950">
+                        {reportData.financial.estimatedRent.display}
+                      </div>
+                      <p className="mt-1 text-sm leading-6 text-gray-600">
+                        5-year view based on {reportData.financial.rentTrend.listingsCount} similar rental listings
+                      </p>
+                      <p className="mt-2 text-sm leading-6 text-emerald-700">
+                        Past 12 month growth: {reportData.financial.rentTrend.growthPct.toFixed(1)}%
+                      </p>
+                      <ChartContainer
+                        className="mt-4 h-[240px] w-full"
+                        config={MARKET_TREND_CHART_CONFIG}
+                      >
+                        <AreaChart data={reportData.financial.rentTrend.series} margin={{ left: 4, right: 4, top: 8 }}>
+                          <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                          <XAxis
+                            dataKey="period"
+                            axisLine={false}
+                            tickLine={false}
+                            tickMargin={10}
+                          />
+                          <YAxis
+                            axisLine={false}
+                            tickLine={false}
+                            tickMargin={10}
+                            tickFormatter={(value) => `$${value}`}
+                          />
+                          <ChartTooltip
+                            cursor={false}
+                            content={<ChartTooltipContent indicator="line" />}
+                          />
+                          <Area
+                            dataKey="medianRent"
+                            type="monotone"
+                            fill="var(--color-medianRent)"
+                            fillOpacity={0.12}
+                            stroke="var(--color-medianRent)"
+                            strokeWidth={2}
+                          />
+                        </AreaChart>
+                      </ChartContainer>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]">
+                    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Vacancy history
+                      </div>
+                      <div className="mt-2 flex flex-wrap items-end gap-x-3 gap-y-1">
+                        <div className="text-2xl font-medium tracking-tight text-gray-950">
+                          {reportData.financial.vacancy.currentRate}
+                        </div>
+                        <div className="text-sm text-gray-500">
+                          vs {reportData.financial.vacancy.benchmarkRate} suburb benchmark
+                        </div>
+                      </div>
+                      <p className="mt-2 text-sm leading-6 text-gray-600">
+                        5-year view of how tight or loose the rental market has been locally.
+                      </p>
+                      <ChartContainer
+                        className="mt-4 h-[220px] w-full"
+                        config={VACANCY_CHART_CONFIG}
+                      >
+                        <LineChart data={reportData.financial.vacancy.series} margin={{ left: 4, right: 4, top: 8 }}>
+                          <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                          <XAxis
+                            dataKey="period"
+                            axisLine={false}
+                            tickLine={false}
+                            tickMargin={10}
+                          />
+                          <YAxis
+                            axisLine={false}
+                            tickLine={false}
+                            tickMargin={10}
+                            tickFormatter={(value) => `${value}%`}
+                          />
+                          <ChartTooltip
+                            cursor={false}
+                            content={<ChartTooltipContent indicator="dot" />}
+                          />
+                          <Line
+                            dataKey="rate"
+                            type="monotone"
+                            stroke="var(--color-rate)"
+                            strokeWidth={3}
+                            dot={{ r: 4, fill: "var(--color-rate)" }}
+                            activeDot={{ r: 5 }}
+                          />
+                        </LineChart>
+                      </ChartContainer>
+                    </div>
+
+                    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Supply, demand and market pressure
+                      </div>
+                      <p className="mt-2 text-lg leading-7 text-gray-700">
+                        In the past 12 months, {reportData.financial.priceTrend.salesCount} similar properties sold in this market, with a median of {reportData.financial.marketPressure.medianDaysOnMarket} days on market.
+                      </p>
+                      <ChartContainer
+                        className="mt-4 h-[280px] w-full"
+                        config={SUPPLY_DEMAND_CHART_CONFIG}
+                      >
+                        <LineChart data={reportData.financial.marketPressure.series} margin={{ left: 4, right: 4, top: 8 }}>
+                          <CartesianGrid vertical={false} strokeDasharray="3 3" />
+                          <XAxis
+                            dataKey="period"
+                            axisLine={false}
+                            tickLine={false}
+                            tickMargin={10}
+                          />
+                          <YAxis axisLine={false} tickLine={false} tickMargin={10} />
+                          <ChartTooltip
+                            cursor={false}
+                            content={<ChartTooltipContent indicator="dot" />}
+                          />
+                          <Line
+                            dataKey="supply"
+                            type="monotone"
+                            stroke="var(--color-supply)"
+                            strokeWidth={3}
+                            dot={{ r: 4, fill: "var(--color-supply)" }}
+                            activeDot={{ r: 5 }}
+                          />
+                          <Line
+                            dataKey="demand"
+                            type="monotone"
+                            stroke="var(--color-demand)"
+                            strokeDasharray="6 6"
+                            strokeWidth={3}
+                            dot={{ r: 4, fill: "var(--color-demand)" }}
+                            activeDot={{ r: 5 }}
+                          />
+                        </LineChart>
+                      </ChartContainer>
+                      <div className="mt-4 flex flex-wrap gap-5 text-sm text-gray-600">
+                        <div className="flex items-center gap-2">
+                          <span className="h-0.5 w-6 bg-[var(--color-supply)]" />
+                          Similar for sale
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="h-0.5 w-6 border-t-2 border-dashed border-[var(--color-demand)]" />
+                          Potential buyers
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <span className="inline-flex h-2.5 w-2.5 rounded-full bg-[var(--color-rate)]" />
+                          Vacancy {reportData.financial.vacancy.currentRate}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                    <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                      Recent sold in the area
+                    </div>
+                    <p className="mt-2 text-lg leading-7 text-gray-700">
+                      Recent comparable sales help anchor the estimate in real outcomes, not just market averages.
+                    </p>
+                    <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+                      {reportData.financial.recentSales.map((sale) => (
+                        <RecentSaleCard key={sale.id} sale={sale} />
+                      ))}
+                    </div>
                   </div>
                 </div>
               ) : null}

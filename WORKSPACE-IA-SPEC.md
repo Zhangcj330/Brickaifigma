@@ -61,7 +61,7 @@ Every field should answer one of these:
   - environment and livability
   - planning and constraints
   - location and amenity
-  - financial and investment
+  - market and pricing
   - sale process and timing
   - documents and interpretation
 
@@ -197,7 +197,7 @@ Not every module should have equal visual weight.
   - environment and livability
   - planning and constraints
   - location and amenity
-  - financial / investment
+  - market / pricing
   - sale process and timing
 
 ### Reference
@@ -225,7 +225,7 @@ The Diagnostic and Reference layers should be delivered through a stable tab sys
 - `Overview`
 - `Visual`
 - `Property`
-- `Context`
+- `Location`
 - `Planning`
 - `Financial`
 - `Documents`

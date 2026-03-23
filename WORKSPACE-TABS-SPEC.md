@@ -16,7 +16,7 @@
 - `Overview`
 - `Visual`
 - `Property`
-- `Context`
+- `Location`
 - `Planning`
 - `Financial`
 - `Documents`
@@ -47,7 +47,7 @@
 - Condition and quality
 - Defects and maintenance
 
-### Context
+### Location
 - Environment and livability
 - Location and amenity
 - Movement, suburb fit, daily rhythm
@@ -59,10 +59,16 @@
 - Planning posture and constraints
 
 ### Financial
+- Unified market and pricing surface
 - Guide price
-- Rent and yield support
-- Comparable-value framing
-- Offer readiness support
+- Estimated price range
+- Estimated rent
+- Estimated rental yield
+- Median price trend
+- Median rent trend
+- Vacancy history
+- Supply and demand pressure
+- Recent sold comparables with photos, core facts, sold price, and sold date
 
 ### Documents
 - Document interpretation

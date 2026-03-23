@@ -127,7 +127,7 @@
   - `Overview`
   - `Visual`
   - `Property`
-  - `Context`
+  - `Location`
   - `Planning`
   - `Financial`
   - `Documents`

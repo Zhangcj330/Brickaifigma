@@ -260,7 +260,7 @@ This means:
   - environment and livability
   - planning and constraints
   - location and amenity
-  - financial and investment
+  - market and pricing
   - sale process and timing
   - documents and interpretation
   - reference and provenance
@@ -269,7 +269,7 @@ This means:
   - `Overview`
   - `Visual`
   - `Property`
-  - `Context`
+  - `Location`
   - `Planning`
   - `Financial`
   - `Documents`

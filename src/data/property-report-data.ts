@@ -47,6 +47,68 @@ export type PropertyReportData = {
     nextMove: string;
     checklist: string[];
   };
+  financial: {
+    title: string;
+    subtitle: string;
+    guidePrice: string;
+    estimatedPrice: {
+      low: number;
+      high: number;
+      mid: number;
+      display: string;
+      confidenceLabel: string;
+      comparableSalesCount: number;
+    };
+    estimatedRent: {
+      weekly: number;
+      display: string;
+      listingsCount: number;
+    };
+    estimatedRentalYield: string;
+    priceTrend: {
+      growthPct: number;
+      salesCount: number;
+      series: Array<{
+        period: string;
+        medianPrice: number;
+      }>;
+    };
+    rentTrend: {
+      growthPct: number;
+      listingsCount: number;
+      series: Array<{
+        period: string;
+        medianRent: number;
+      }>;
+    };
+    vacancy: {
+      currentRate: string;
+      benchmarkRate: string;
+      series: Array<{
+        period: string;
+        rate: number;
+      }>;
+    };
+    marketPressure: {
+      medianDaysOnMarket: number;
+      series: Array<{
+        period: string;
+        supply: number;
+        demand: number;
+      }>;
+    };
+    recentSales: Array<{
+      id: string;
+      imageUrl: string;
+      address: string;
+      soldDate: string;
+      soldPrice: string;
+      propertyType: string;
+      bedrooms: string;
+      bathrooms: string;
+      parking: string;
+    }>;
+  };
   modules: {
     propertyFacts: ReportModule;
     conditionQuality: ReportModule;
@@ -79,6 +141,29 @@ type PropertyReportSeed = {
   safety: string;
   currentRent: string;
   rentalYield: string;
+  vacancyRate: string;
+  vacancyBenchmark: string;
+  salesCount: number;
+  rentalListingsCount: number;
+  medianDaysOnMarket: number;
+  estimatedPriceLow: number;
+  estimatedPriceHigh: number;
+  estimatedWeeklyRent: number;
+  medianPriceTrend: number[];
+  medianRentTrend: number[];
+  vacancyTrend: number[];
+  supplyDemandTrend: Array<{ period: string; supply: number; demand: number }>;
+  recentSales: Array<{
+    id: string;
+    imageUrl: string;
+    address: string;
+    soldDate: string;
+    soldPrice: string;
+    propertyType: string;
+    bedrooms: string;
+    bathrooms: string;
+    parking: string;
+  }>;
   agent: string;
   source: string;
   condition: string[];
@@ -106,6 +191,57 @@ const PROPERTY_REPORT_SEEDS: Record<string, PropertyReportSeed> = {
     safety: "Low-night noise tradeoff",
     currentRent: "$640 / week",
     rentalYield: "4.4% gross",
+    vacancyRate: "1.8%",
+    vacancyBenchmark: "1.9%",
+    salesCount: 11,
+    rentalListingsCount: 12,
+    medianDaysOnMarket: 29,
+    estimatedPriceLow: 732,
+    estimatedPriceHigh: 768,
+    estimatedWeeklyRent: 640,
+    medianPriceTrend: [718, 724, 732, 741, 748, 756],
+    medianRentTrend: [590, 600, 610, 618, 628, 640],
+    vacancyTrend: [2.3, 2.2, 2.1, 2.0, 1.9, 1.8],
+    supplyDemandTrend: [
+      { period: "Q1", supply: 54, demand: 71 },
+      { period: "Q2", supply: 49, demand: 74 },
+      { period: "Q3", supply: 46, demand: 78 },
+    ],
+    recentSales: [
+      {
+        id: "brunswick-1",
+        imageUrl: "https://images.unsplash.com/photo-1559329146-807aff9ff1fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "12 Union Street, Brunswick",
+        soldDate: "Sold Feb 2026",
+        soldPrice: "$748k",
+        propertyType: "Apartment",
+        bedrooms: "2 bed",
+        bathrooms: "1 bath",
+        parking: "1 car",
+      },
+      {
+        id: "brunswick-2",
+        imageUrl: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "8 Wilson Avenue, Brunswick",
+        soldDate: "Sold Jan 2026",
+        soldPrice: "$762k",
+        propertyType: "Unit",
+        bedrooms: "2 bed",
+        bathrooms: "1 bath",
+        parking: "1 car",
+      },
+      {
+        id: "brunswick-3",
+        imageUrl: "https://images.unsplash.com/photo-1630404515111-2fc17457daa6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "27 Albert Street, Brunswick",
+        soldDate: "Sold Dec 2025",
+        soldPrice: "$735k",
+        propertyType: "Apartment",
+        bedrooms: "2 bed",
+        bathrooms: "1 bath",
+        parking: "1 car",
+      },
+    ],
     agent: "Mina Patel · Northside Property",
     source: "Domain + Brick AI image analysis",
     condition: ["Kitchen is modern but compact", "Bathroom presentation is clean and functional", "Flooring reads as recently updated engineered timber"],
@@ -131,6 +267,57 @@ const PROPERTY_REPORT_SEEDS: Record<string, PropertyReportSeed> = {
     safety: "Calm residential feel",
     currentRent: "$1,180 / week",
     rentalYield: "4.0% gross",
+    vacancyRate: "1.4%",
+    vacancyBenchmark: "1.6%",
+    salesCount: 9,
+    rentalListingsCount: 11,
+    medianDaysOnMarket: 36,
+    estimatedPriceLow: 1325,
+    estimatedPriceHigh: 1395,
+    estimatedWeeklyRent: 1180,
+    medianPriceTrend: [1280, 1295, 1308, 1322, 1334, 1348],
+    medianRentTrend: [1080, 1095, 1110, 1130, 1155, 1180],
+    vacancyTrend: [1.8, 1.7, 1.6, 1.6, 1.5, 1.4],
+    supplyDemandTrend: [
+      { period: "Q1", supply: 42, demand: 66 },
+      { period: "Q2", supply: 38, demand: 69 },
+      { period: "Q3", supply: 36, demand: 72 },
+    ],
+    recentSales: [
+      {
+        id: "kew-1",
+        imageUrl: "https://images.unsplash.com/photo-1564703048291-bcf7f001d83d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "54 Sackville Street, Kew",
+        soldDate: "Sold Feb 2026",
+        soldPrice: "$1.38m",
+        propertyType: "House",
+        bedrooms: "4 bed",
+        bathrooms: "2 bath",
+        parking: "2 car",
+      },
+      {
+        id: "kew-2",
+        imageUrl: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "19 Belford Road, Kew",
+        soldDate: "Sold Jan 2026",
+        soldPrice: "$1.34m",
+        propertyType: "House",
+        bedrooms: "4 bed",
+        bathrooms: "2 bath",
+        parking: "2 car",
+      },
+      {
+        id: "kew-3",
+        imageUrl: "https://images.unsplash.com/photo-1460317442991-0ec209397118?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "7 Edgevale Road, Kew",
+        soldDate: "Sold Nov 2025",
+        soldPrice: "$1.31m",
+        propertyType: "House",
+        bedrooms: "4 bed",
+        bathrooms: "2 bath",
+        parking: "2 car",
+      },
+    ],
     agent: "Leah Warren · Kew Family Realty",
     source: "REA + suburb and planning overlays",
     condition: ["Kitchen presents as renovated within the last cycle", "Bathrooms feel liveable now but not ultra-premium", "Natural light is good across the main living areas"],
@@ -156,6 +343,57 @@ const PROPERTY_REPORT_SEEDS: Record<string, PropertyReportSeed> = {
     safety: "Good activation, mixed late-night noise risk",
     currentRent: "$890 / week",
     rentalYield: "5.0% gross",
+    vacancyRate: "2.1%",
+    vacancyBenchmark: "2.3%",
+    salesCount: 14,
+    rentalListingsCount: 16,
+    medianDaysOnMarket: 31,
+    estimatedPriceLow: 900,
+    estimatedPriceHigh: 950,
+    estimatedWeeklyRent: 890,
+    medianPriceTrend: [875, 882, 894, 901, 912, 920],
+    medianRentTrend: [820, 835, 848, 860, 874, 890],
+    vacancyTrend: [2.5, 2.4, 2.4, 2.3, 2.2, 2.1],
+    supplyDemandTrend: [
+      { period: "Q1", supply: 61, demand: 64 },
+      { period: "Q2", supply: 57, demand: 68 },
+      { period: "Q3", supply: 52, demand: 71 },
+    ],
+    recentSales: [
+      {
+        id: "sy-1",
+        imageUrl: "https://images.unsplash.com/photo-1630404515111-2fc17457daa6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "11 Murphy Street, South Yarra",
+        soldDate: "Sold Feb 2026",
+        soldPrice: "$938k",
+        propertyType: "Townhouse",
+        bedrooms: "2 bed",
+        bathrooms: "2 bath",
+        parking: "1 car",
+      },
+      {
+        id: "sy-2",
+        imageUrl: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "4 Davis Avenue, South Yarra",
+        soldDate: "Sold Jan 2026",
+        soldPrice: "$905k",
+        propertyType: "Townhouse",
+        bedrooms: "2 bed",
+        bathrooms: "2 bath",
+        parking: "1 car",
+      },
+      {
+        id: "sy-3",
+        imageUrl: "https://images.unsplash.com/photo-1559329146-807aff9ff1fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "28 Argo Street, South Yarra",
+        soldDate: "Sold Dec 2025",
+        soldPrice: "$918k",
+        propertyType: "Townhouse",
+        bedrooms: "2 bed",
+        bathrooms: "2 bath",
+        parking: "1 car",
+      },
+    ],
     agent: "Oliver Ng · South Yarra Projects",
     source: "Domain + planning overlays",
     condition: ["Interior styling feels modern and well-kept", "Townhouse format gives stronger separation than typical apartment stock", "Terrace and light quality look like major emotional positives"],
@@ -181,6 +419,57 @@ const PROPERTY_REPORT_SEEDS: Record<string, PropertyReportSeed> = {
     safety: "Mixed urban edge but active area",
     currentRent: "$560 / week",
     rentalYield: "5.6% gross",
+    vacancyRate: "2.4%",
+    vacancyBenchmark: "2.5%",
+    salesCount: 18,
+    rentalListingsCount: 21,
+    medianDaysOnMarket: 27,
+    estimatedPriceLow: 515,
+    estimatedPriceHigh: 540,
+    estimatedWeeklyRent: 560,
+    medianPriceTrend: [492, 498, 505, 511, 517, 524],
+    medianRentTrend: [520, 528, 536, 545, 552, 560],
+    vacancyTrend: [2.9, 2.8, 2.7, 2.6, 2.5, 2.4],
+    supplyDemandTrend: [
+      { period: "Q1", supply: 68, demand: 73 },
+      { period: "Q2", supply: 63, demand: 77 },
+      { period: "Q3", supply: 59, demand: 82 },
+    ],
+    recentSales: [
+      {
+        id: "footscray-1",
+        imageUrl: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "9 Donald Street, Footscray",
+        soldDate: "Sold Feb 2026",
+        soldPrice: "$528k",
+        propertyType: "Unit",
+        bedrooms: "2 bed",
+        bathrooms: "1 bath",
+        parking: "1 car",
+      },
+      {
+        id: "footscray-2",
+        imageUrl: "https://images.unsplash.com/photo-1559329146-807aff9ff1fb?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "31 Leeds Street, Footscray",
+        soldDate: "Sold Jan 2026",
+        soldPrice: "$515k",
+        propertyType: "Apartment",
+        bedrooms: "2 bed",
+        bathrooms: "1 bath",
+        parking: "1 car",
+      },
+      {
+        id: "footscray-3",
+        imageUrl: "https://images.unsplash.com/photo-1630404515111-2fc17457daa6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "6 Hopkins Street, Footscray",
+        soldDate: "Sold Dec 2025",
+        soldPrice: "$536k",
+        propertyType: "Unit",
+        bedrooms: "2 bed",
+        bathrooms: "1 bath",
+        parking: "1 car",
+      },
+    ],
     agent: "Sophie Tran · Westline Residential",
     source: "REA + train catchment + image analysis",
     condition: ["Layout is efficient and practical", "Kitchen and bathroom feel serviceable rather than aspirational", "Presentation suggests low immediate cosmetic spend"],
@@ -206,6 +495,57 @@ const PROPERTY_REPORT_SEEDS: Record<string, PropertyReportSeed> = {
     safety: "Tourist activity varies by season",
     currentRent: "$760 / week",
     rentalYield: "4.8% gross",
+    vacancyRate: "1.9%",
+    vacancyBenchmark: "2.0%",
+    salesCount: 10,
+    rentalListingsCount: 14,
+    medianDaysOnMarket: 34,
+    estimatedPriceLow: 805,
+    estimatedPriceHigh: 845,
+    estimatedWeeklyRent: 760,
+    medianPriceTrend: [782, 790, 799, 808, 816, 825],
+    medianRentTrend: [700, 714, 726, 739, 751, 760],
+    vacancyTrend: [2.3, 2.2, 2.2, 2.1, 2.0, 1.9],
+    supplyDemandTrend: [
+      { period: "Q1", supply: 48, demand: 62 },
+      { period: "Q2", supply: 45, demand: 64 },
+      { period: "Q3", supply: 43, demand: 67 },
+    ],
+    recentSales: [
+      {
+        id: "mooloolaba-1",
+        imageUrl: "https://images.unsplash.com/photo-1571896349842-33c89424de2d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "22 River Esplanade, Mooloolaba",
+        soldDate: "Sold Feb 2026",
+        soldPrice: "$818k",
+        propertyType: "Apartment",
+        bedrooms: "2 bed",
+        bathrooms: "2 bath",
+        parking: "1 car",
+      },
+      {
+        id: "mooloolaba-2",
+        imageUrl: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "5 Meta Street, Mooloolaba",
+        soldDate: "Sold Jan 2026",
+        soldPrice: "$832k",
+        propertyType: "Apartment",
+        bedrooms: "2 bed",
+        bathrooms: "2 bath",
+        parking: "1 car",
+      },
+      {
+        id: "mooloolaba-3",
+        imageUrl: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "17 Burnett Street, Mooloolaba",
+        soldDate: "Sold Dec 2025",
+        soldPrice: "$806k",
+        propertyType: "Apartment",
+        bedrooms: "2 bed",
+        bathrooms: "2 bath",
+        parking: "1 car",
+      },
+    ],
     agent: "Ella James · Coastline Living",
     source: "Domain + coastal planning data",
     condition: ["Balcony and outlook are major positives", "Apartment finish reads polished and lifestyle-led", "Maintenance profile should be lower than a house alternative"],
@@ -231,6 +571,57 @@ const PROPERTY_REPORT_SEEDS: Record<string, PropertyReportSeed> = {
     safety: "High perceived safety",
     currentRent: "$770 / week",
     rentalYield: "4.2% gross",
+    vacancyRate: "1.3%",
+    vacancyBenchmark: "1.5%",
+    salesCount: 8,
+    rentalListingsCount: 10,
+    medianDaysOnMarket: 38,
+    estimatedPriceLow: 930,
+    estimatedPriceHigh: 972,
+    estimatedWeeklyRent: 770,
+    medianPriceTrend: [905, 914, 922, 931, 940, 950],
+    medianRentTrend: [720, 731, 742, 751, 761, 770],
+    vacancyTrend: [1.8, 1.7, 1.6, 1.5, 1.4, 1.3],
+    supplyDemandTrend: [
+      { period: "Q1", supply: 37, demand: 58 },
+      { period: "Q2", supply: 34, demand: 61 },
+      { period: "Q3", supply: 31, demand: 63 },
+    ],
+    recentSales: [
+      {
+        id: "brighton-1",
+        imageUrl: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "14 Male Street, Brighton",
+        soldDate: "Sold Feb 2026",
+        soldPrice: "$958k",
+        propertyType: "Villa",
+        bedrooms: "2 bed",
+        bathrooms: "1 bath",
+        parking: "1 car",
+      },
+      {
+        id: "brighton-2",
+        imageUrl: "https://images.unsplash.com/photo-1564703048291-bcf7f001d83d?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "3 Bay Street, Brighton",
+        soldDate: "Sold Jan 2026",
+        soldPrice: "$944k",
+        propertyType: "Villa",
+        bedrooms: "2 bed",
+        bathrooms: "1 bath",
+        parking: "1 car",
+      },
+      {
+        id: "brighton-3",
+        imageUrl: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080",
+        address: "29 St Andrews Street, Brighton",
+        soldDate: "Sold Dec 2025",
+        soldPrice: "$932k",
+        propertyType: "Villa",
+        bedrooms: "2 bed",
+        bathrooms: "1 bath",
+        parking: "1 car",
+      },
+    ],
     agent: "Ben Carter · Brighton Coast",
     source: "REA + planning overlays + map context",
     condition: ["Villa format is a structural strength", "Presentation is calm and premium without feeling flashy", "Finishes look solid, but some age may still exist behind the scenes"],
@@ -244,6 +635,24 @@ function getStateFromSuburb(suburb: string) {
   return suburb.split(",")[1]?.trim() ?? "VIC";
 }
 
+function formatCompactDollar(value: number) {
+  if (value >= 1000) {
+    return `$${(value / 1000).toFixed(2)}m`;
+  }
+
+  return `$${value.toLocaleString()}k`;
+}
+
+function formatPriceRange(low: number, high: number) {
+  return `${formatCompactDollar(low)} - ${formatCompactDollar(high)}`;
+}
+
+function calculateGrowthPct(values: number[]) {
+  if (values.length < 2 || values[0] === 0) return 0;
+
+  return ((values[values.length - 1] - values[0]) / values[0]) * 100;
+}
+
 export function getPropertyReportData(property: ExploreProperty): PropertyReportData {
   const seed = PROPERTY_REPORT_SEEDS[property.id];
   const reportChecks = getReportChecks(property);
@@ -253,6 +662,10 @@ export function getPropertyReportData(property: ExploreProperty): PropertyReport
   const stage = getLifecycleStageMeta(workflow.lifecycleStage);
   const baseChecklist = [...stage.checklist];
   const mergedChecklist = [...new Set([...baseChecklist, ...reportChecks])];
+  const suburbName = property.suburb.split(",")[0]?.trim() ?? property.suburb;
+  const propertyTypeLabel = `${property.bedrooms}+ bedroom ${property.propertyType.toLowerCase()}${property.bedrooms > 1 ? "s" : ""}`;
+  const trendPeriods = ["2021", "2022", "2023", "2024", "2025", "2026"];
+  const estimatedPriceMid = Math.round((seed.estimatedPriceLow + seed.estimatedPriceHigh) / 2);
 
   return {
     identity: {
@@ -281,6 +694,54 @@ export function getPropertyReportData(property: ExploreProperty): PropertyReport
     proceed: {
       nextMove: stage.nextActionLabel,
       checklist: mergedChecklist,
+    },
+    financial: {
+      title: `Property market insights for ${propertyTypeLabel} in ${suburbName}, ${state}`,
+      subtitle: "Price discipline, rent support, vacancy history, and market pressure for similar properties.",
+      guidePrice: property.price,
+      estimatedPrice: {
+        low: seed.estimatedPriceLow,
+        high: seed.estimatedPriceHigh,
+        mid: estimatedPriceMid,
+        display: formatPriceRange(seed.estimatedPriceLow, seed.estimatedPriceHigh),
+        confidenceLabel: seed.salesCount >= 12 ? "Higher confidence" : "Moderate confidence",
+        comparableSalesCount: seed.salesCount,
+      },
+      estimatedRent: {
+        weekly: seed.estimatedWeeklyRent,
+        display: `$${seed.estimatedWeeklyRent.toLocaleString()} / week`,
+        listingsCount: seed.rentalListingsCount,
+      },
+      estimatedRentalYield: seed.rentalYield,
+      priceTrend: {
+        growthPct: calculateGrowthPct(seed.medianPriceTrend),
+        salesCount: seed.salesCount,
+        series: seed.medianPriceTrend.map((medianPrice, index) => ({
+          period: trendPeriods[index] ?? `P${index + 1}`,
+          medianPrice,
+        })),
+      },
+      rentTrend: {
+        growthPct: calculateGrowthPct(seed.medianRentTrend),
+        listingsCount: seed.rentalListingsCount,
+        series: seed.medianRentTrend.map((medianRent, index) => ({
+          period: trendPeriods[index] ?? `P${index + 1}`,
+          medianRent,
+        })),
+      },
+      vacancy: {
+        currentRate: seed.vacancyRate,
+        benchmarkRate: seed.vacancyBenchmark,
+        series: seed.vacancyTrend.map((rate, index) => ({
+          period: trendPeriods[index] ?? `P${index + 1}`,
+          rate,
+        })),
+      },
+      marketPressure: {
+        medianDaysOnMarket: seed.medianDaysOnMarket,
+        series: seed.supplyDemandTrend,
+      },
+      recentSales: seed.recentSales,
     },
     modules: {
       propertyFacts: {
@@ -354,13 +815,14 @@ export function getPropertyReportData(property: ExploreProperty): PropertyReport
       },
       financialInvestment: {
         id: "financial-investment",
-        title: "Financial / investment",
-        summary: "Numbers are supporting evidence here, not the whole decision.",
+        title: "Market & pricing",
+        summary: "Price discipline and rental support should clarify the buy, not overpower it.",
         rows: [
           { label: "Guide price", value: property.price },
-          { label: "Current rent", value: seed.currentRent },
-          { label: "Rental yield", value: seed.rentalYield },
-          { label: "Recommendation lens", value: property.recommendation },
+          { label: "Estimated price range", value: formatPriceRange(seed.estimatedPriceLow, seed.estimatedPriceHigh) },
+          { label: "Estimated rent", value: `$${seed.estimatedWeeklyRent.toLocaleString()} / week` },
+          { label: "Estimated rental yield", value: seed.rentalYield },
+          { label: "Vacancy rate", value: `${seed.vacancyRate} vs ${seed.vacancyBenchmark} suburb benchmark` },
         ],
       },
       saleProcessTiming: {
