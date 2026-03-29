@@ -270,7 +270,7 @@ This means:
   - `Visual`
   - `Property`
   - `Location`
-  - `Planning`
+  - `Land & Planning`
   - `Financial`
   - `Documents`
 - Lifecycle stage should choose the default evidence tab

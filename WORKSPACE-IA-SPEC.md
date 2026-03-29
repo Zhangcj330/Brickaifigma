@@ -59,7 +59,7 @@ Every field should answer one of these:
   - condition and quality
   - defects and maintenance
   - environment and livability
-  - planning and constraints
+  - land and planning
   - location and amenity
   - market and pricing
   - sale process and timing

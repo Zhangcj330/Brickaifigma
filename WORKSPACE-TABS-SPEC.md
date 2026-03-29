@@ -17,7 +17,7 @@
 - `Visual`
 - `Property`
 - `Location`
-- `Planning`
+- `Land & Planning`
 - `Financial`
 - `Documents`
 
@@ -48,15 +48,21 @@
 - Defects and maintenance
 
 ### Location
-- Environment and livability
-- Location and amenity
-- Movement, suburb fit, daily rhythm
+- School fit
+- Safety and crime posture
+- Transport and walk times
+- Street feel: traffic, quietness, light pollution, power lines
+- Amenity: parks, retail, shopping, convenience
+- Local hazards such as flood and bushfire
 
-### Planning
-- Zoning
-- Overlays
-- Flood and heritage
-- Planning posture and constraints
+### Land & Planning
+- Image-led parcel analysis, not a balanced two-column form
+- Land value posture
+- Subdivision potential
+- Parcel / site image
+- Width, depth, slope, and easement impact
+- Zone, land use, council, and max height
+- Detailed planning controls and implications
 
 ### Financial
 - Unified market and pricing surface

@@ -8,15 +8,24 @@ import {
   ArrowUpRight,
   Bath,
   BedDouble,
+  Building2,
   CarFront,
   ChevronLeft,
   ChevronRight,
+  Cross,
   FileText,
+  GraduationCap,
   Heart,
+  Home,
+  Info,
+  Layers3,
   MessageCircle,
   Ruler,
   Send,
   ShieldAlert,
+  ShoppingBag,
+  TrainFront,
+  Trees,
   Sparkles,
 } from "lucide-react";
 import { AppNavigator } from "@/src/components/AppNavigator";
@@ -68,9 +77,9 @@ const PROMPTS = [
 const EVIDENCE_TABS = [
   { id: "overview", label: "Overview" },
   { id: "visual", label: "Visual" },
-  { id: "property", label: "Property" },
+  { id: "property", label: "Building" },
   { id: "context", label: "Location" },
-  { id: "planning", label: "Planning" },
+  { id: "planning", label: "Land & Planning" },
   { id: "financial", label: "Financial" },
   { id: "documents", label: "Documents" },
 ] as const;
@@ -326,6 +335,76 @@ function VisualMapCard({
   );
 }
 
+function LocationMapCard({
+  property,
+  reportData,
+}: {
+  property: ExploreProperty;
+  reportData: ReturnType<typeof getPropertyReportData>;
+}) {
+  const pointPositions = [
+    "left-[14%] top-[26%]",
+    "right-[14%] top-[24%]",
+    "left-[18%] bottom-[22%]",
+    "right-[18%] bottom-[30%]",
+    "left-[40%] bottom-[14%]",
+  ] as const;
+
+  const iconByKind = {
+    station: <TrainFront className="h-3.5 w-3.5" />,
+    school: <GraduationCap className="h-3.5 w-3.5" />,
+    market: <ShoppingBag className="h-3.5 w-3.5" />,
+    hospital: <Cross className="h-3.5 w-3.5" />,
+    park: <Trees className="h-3.5 w-3.5" />,
+  } as const;
+
+  return (
+    <div className="overflow-hidden rounded-[26px] border border-gray-200 bg-white">
+      <div className="relative aspect-square overflow-hidden bg-[#eef2eb]">
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(255,255,255,0.28)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.28)_1px,transparent_1px)] bg-[size:42px_42px]" />
+        <div className="absolute -left-[8%] top-[22%] h-[15%] w-[52%] rotate-[124deg] bg-white/95 shadow-[0_0_0_1px_rgba(209,213,219,0.35)]" />
+        <div className="absolute left-[4%] top-[67%] h-[12%] w-[54%] rotate-[22deg] bg-white/95 shadow-[0_0_0_1px_rgba(209,213,219,0.35)]" />
+        <div className="absolute right-[-10%] top-[18%] h-[16%] w-[44%] rotate-[32deg] bg-white/95 shadow-[0_0_0_1px_rgba(209,213,219,0.35)]" />
+        <div className="absolute right-[8%] top-[52%] h-[14%] w-[34%] rotate-[118deg] bg-white/95 shadow-[0_0_0_1px_rgba(209,213,219,0.35)]" />
+        <div className="absolute left-[12%] top-[10%] h-[18%] w-[12%] rotate-[18deg] rounded-[10px] bg-[#dfe5dd]" />
+        <div className="absolute left-[56%] top-[14%] h-[20%] w-[14%] rotate-[30deg] rounded-[10px] bg-[#dfe5dd]" />
+        <div className="absolute left-[26%] top-[42%] h-[18%] w-[16%] rotate-[24deg] rounded-[10px] bg-[#dfe5dd]" />
+        <div className="absolute right-[18%] top-[34%] h-[20%] w-[16%] rotate-[20deg] rounded-[10px] bg-[#dfe5dd]" />
+        <div className="absolute left-[60%] bottom-[18%] h-[22%] w-[18%] rotate-[18deg] rounded-[10px] bg-[#dfe5dd]" />
+
+        <div className="absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 flex-col items-center">
+          <div className="h-5 w-5 rounded-full border-4 border-white bg-gray-950 shadow-[0_10px_28px_-12px_rgba(15,23,42,0.55)]" />
+          <div className="mt-2 rounded-full border border-gray-200 bg-white/95 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-gray-500 shadow-[0_12px_28px_-18px_rgba(15,23,42,0.4)]">
+            {property.suburb}
+          </div>
+        </div>
+
+        {reportData.location.mapPoints.map((point, index) => (
+          <div
+            key={`${point.kind}-${point.label}`}
+            className={`absolute z-10 ${pointPositions[index] ?? pointPositions[0]}`}
+          >
+            <div className="rounded-[18px] border border-gray-200 bg-white/96 px-3 py-2 shadow-[0_16px_32px_-20px_rgba(15,23,42,0.35)] backdrop-blur-sm">
+              <div className="flex items-center gap-2 text-gray-700">
+                <span className="text-[#2563eb]">{iconByKind[point.kind]}</span>
+                <span className="text-xs font-semibold uppercase tracking-[0.16em] text-gray-500">
+                  {point.label}
+                </span>
+              </div>
+              <div className="mt-1 text-sm leading-5 text-gray-900">{point.detail}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+      <div className="border-t border-gray-200 p-4">
+        <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+          Nearby map
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function RecentSaleCard({
   sale,
 }: {
@@ -369,6 +448,256 @@ function RecentSaleCard({
       </div>
     </div>
   );
+}
+
+function PlanningSummaryChip({
+  label,
+  value,
+}: {
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-[22px] border border-gray-200 bg-white p-4">
+      <div className="text-[11px] uppercase tracking-[0.22em] text-gray-400">{label}</div>
+      <div className="mt-2 text-sm font-medium leading-6 text-gray-900">{value}</div>
+    </div>
+  );
+}
+
+function BuildingVerdictCard({
+  label,
+  value,
+  cues,
+  tone = "default",
+}: {
+  label: string;
+  value: string;
+  cues: string[];
+  tone?: "default" | "caution";
+}) {
+  const toneClass =
+    tone === "caution"
+      ? "border-amber-200 bg-amber-50/70"
+      : "border-gray-200 bg-white";
+
+  return (
+    <div className={`rounded-[26px] border p-5 ${toneClass}`}>
+      <div className={`text-[11px] uppercase tracking-[0.24em] ${tone === "caution" ? "text-amber-800/70" : "text-gray-400"}`}>
+        {label}
+      </div>
+      <p className="mt-3 text-lg leading-8 text-gray-950">{value}</p>
+      <div className="mt-4 flex flex-wrap gap-2">
+        {cues.map((cue) => (
+          <span
+            key={cue}
+            className={`rounded-full border px-3 py-1 text-xs leading-5 ${
+              tone === "caution"
+                ? "border-amber-200 bg-white/75 text-amber-950"
+                : "border-gray-200 bg-[#fffdf8] text-gray-700"
+            }`}
+          >
+            {cue}
+          </span>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function BuildingFactsCard({
+  title,
+  facts,
+}: {
+  title: string;
+  facts: Array<{ label: string; value: string }>;
+}) {
+  return (
+    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">{title}</div>
+      <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {facts.map((fact) => (
+          <div key={fact.label} className="rounded-[18px] border border-gray-200 bg-[#fffdf8] px-3 py-3">
+            <div className="text-xs uppercase tracking-[0.18em] text-gray-400">{fact.label}</div>
+            <div className="mt-1 text-sm leading-6 text-gray-900">{fact.value}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function getFeatureStatusClasses(status: "present" | "not_noted" | "none") {
+  switch (status) {
+    case "present":
+      return "border-emerald-200 bg-emerald-50 text-emerald-900";
+    case "none":
+      return "border-gray-200 bg-white text-gray-500";
+    case "not_noted":
+    default:
+      return "border-amber-200 bg-amber-50/60 text-amber-950";
+  }
+}
+
+function BuildingFeaturesCard({
+  features,
+}: {
+  features: ReturnType<typeof getPropertyReportData>["building"]["features"];
+}) {
+  return (
+    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">Features & extras</div>
+      <div className="mt-4 flex flex-wrap gap-2.5">
+        {features.map((feature) => (
+          <div
+            key={feature.label}
+            className={`rounded-full border px-3 py-2 text-sm leading-5 ${getFeatureStatusClasses(feature.status)}`}
+          >
+            <span className="font-medium">{feature.label}</span>
+            <span className="ml-2 opacity-80">{feature.value}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function BuildingObservationCard({
+  title,
+  basis,
+  items,
+  read,
+}: {
+  title: string;
+  basis: string;
+  items: Array<{ label: string; value: string }>;
+  read: string;
+}) {
+  return (
+    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">{title}</div>
+        <div className="rounded-full border border-gray-200 bg-[#fffdf8] px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-gray-500">
+          {basis}
+        </div>
+      </div>
+      <div className="mt-4 space-y-3">
+        {items.map((item) => (
+          <div key={item.label} className="rounded-[18px] border border-gray-200 bg-[#fffdf8] px-3 py-3">
+            <div className="text-xs uppercase tracking-[0.18em] text-gray-400">{item.label}</div>
+            <div className="mt-1 text-sm leading-6 text-gray-700">{item.value}</div>
+          </div>
+        ))}
+      </div>
+      <div className="mt-4 rounded-[20px] border border-[#ece5d7] bg-[#f6f1e7] px-4 py-3">
+        <div className="text-xs uppercase tracking-[0.18em] text-gray-500">Read</div>
+        <div className="mt-1 text-sm leading-6 text-gray-900">{read}</div>
+      </div>
+    </div>
+  );
+}
+
+function BuildingDefectsCard({
+  defects,
+}: {
+  defects: ReturnType<typeof getPropertyReportData>["building"]["defects"];
+}) {
+  return (
+    <div className="rounded-[26px] border border-amber-200 bg-amber-50/60 p-5">
+      <div className="flex items-center justify-between gap-3">
+        <div className="text-[11px] uppercase tracking-[0.24em] text-amber-800/70">Defects & maintenance</div>
+        <div className="rounded-full border border-amber-200 bg-white/80 px-3 py-1 text-[11px] uppercase tracking-[0.18em] text-amber-900">
+          {defects.basis}
+        </div>
+      </div>
+      <div className="mt-4 grid gap-4 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)]">
+        <div className="space-y-3">
+          {defects.known.map((item, index) => (
+            <div key={item} className="rounded-[18px] border border-amber-200 bg-white/80 px-3 py-3">
+              <div className="text-xs uppercase tracking-[0.18em] text-amber-800/70">Known issue {index + 1}</div>
+              <div className="mt-1 text-sm leading-6 text-amber-950">{item}</div>
+            </div>
+          ))}
+        </div>
+        <div className="space-y-3">
+          <PlanningSummaryChip label="Maintenance pressure" value={defects.maintenancePressure} />
+          <PlanningSummaryChip label="Report status" value={defects.reportStatus} />
+          <PlanningSummaryChip label="Verification status" value={defects.verificationStatus} />
+          <PlanningSummaryChip label="Short-term spend" value={defects.spendOutlook} />
+        </div>
+      </div>
+      <div className="mt-4 grid gap-3 md:grid-cols-3">
+        {defects.checks.map((item, index) => (
+          <div key={item} className="rounded-[18px] border border-white/80 bg-white/70 px-3 py-3">
+            <div className="text-xs uppercase tracking-[0.18em] text-amber-800/70">Check {index + 1}</div>
+            <div className="mt-1 text-sm leading-6 text-amber-950">{item}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function PlanningIconChip({
+  icon,
+  label,
+  value,
+}: {
+  icon: ReactNode;
+  label: string;
+  value: string;
+}) {
+  return (
+    <div className="rounded-[20px] border border-gray-200 bg-white px-4 py-3">
+      <div className="flex items-center gap-2 text-gray-400">
+        <span>{icon}</span>
+        <span className="text-[11px] uppercase tracking-[0.2em]">{label}</span>
+      </div>
+      <div className="mt-2 text-sm font-medium leading-6 text-gray-900">{value}</div>
+    </div>
+  );
+}
+
+function getPlanningControlIcon(label: string) {
+  switch (label) {
+    case "Zone":
+      return <Layers3 className="h-3.5 w-3.5" />;
+    case "Land use":
+      return <Home className="h-3.5 w-3.5" />;
+    case "Council":
+      return <Building2 className="h-3.5 w-3.5" />;
+    case "Max height":
+      return <ArrowUpRight className="h-3.5 w-3.5" />;
+    case "FSR":
+    case "Minimum lot size":
+    case "Setbacks":
+      return <Ruler className="h-3.5 w-3.5" />;
+    case "Easement":
+    case "Overlays":
+    case "Flood risk":
+    case "Heritage":
+      return <ShieldAlert className="h-3.5 w-3.5" />;
+    default:
+      return <Info className="h-3.5 w-3.5" />;
+  }
+}
+
+function getSubdivisionToneClasses(value: string) {
+  const normalized = value.toLowerCase();
+
+  if (normalized.includes("unlikely")) {
+    return "border-rose-200 bg-rose-50 text-rose-900";
+  }
+
+  if (normalized.includes("possible")) {
+    return "border-amber-200 bg-amber-50 text-amber-950";
+  }
+
+  if (normalized.includes("yes") || normalized.includes("likely")) {
+    return "border-emerald-200 bg-emerald-50 text-emerald-900";
+  }
+
+  return "border-gray-200 bg-[#fffdf8] text-gray-950";
 }
 
 const MARKET_TREND_CHART_CONFIG = {
@@ -497,7 +826,6 @@ export function PropertyWorkspacePage({
       ],
       planning: [
         reportData.modules.planningConstraints,
-        reportData.modules.saleProcessTiming,
       ],
       documents: [
         reportData.modules.documentsInterpretation,
@@ -526,6 +854,14 @@ export function PropertyWorkspacePage({
 
     setMessages((prev) => [...prev, userMessage, assistantMessage]);
     setInput("");
+  };
+
+  const handleWorkspacePrompt = (prompt: string) => {
+    setInput(prompt);
+    document.getElementById("property-chat")?.scrollIntoView({
+      behavior: "smooth",
+      block: "start",
+    });
   };
 
   useEffect(() => {
@@ -986,32 +1322,361 @@ export function PropertyWorkspacePage({
               ) : null}
 
               {activeEvidenceTab === "property" ? (
-                <div className="mt-5 grid gap-3 md:grid-cols-2">
-                  {evidenceModules.property.map((module) => (
-                    <StructuredModuleCard key={module.id} module={module} />
-                  ))}
+                <div className="mt-5 space-y-5">
+                  <div className="grid gap-3 lg:grid-cols-2">
+                    <BuildingVerdictCard
+                      label="Building strength"
+                      value={reportData.building.strength}
+                      cues={reportData.building.strengthCues}
+                    />
+                    <BuildingVerdictCard
+                      label="Main building risk"
+                      value={reportData.building.mainRisk}
+                      cues={reportData.building.riskCues}
+                      tone="caution"
+                    />
+                  </div>
+
+                  <div className="grid gap-3 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+                    <BuildingFactsCard
+                      title="Building facts"
+                      facts={reportData.building.facts}
+                    />
+                    <BuildingFeaturesCard features={reportData.building.features} />
+                  </div>
+
+                  <div className="grid gap-3 lg:grid-cols-2">
+                    <BuildingObservationCard
+                      title="Layout & liveability"
+                      basis={reportData.building.layout.basis}
+                      items={reportData.building.layout.items}
+                      read={reportData.building.layout.read}
+                    />
+                    <BuildingObservationCard
+                      title="Condition & finish"
+                      basis={reportData.building.condition.basis}
+                      items={reportData.building.condition.items}
+                      read={reportData.building.condition.read}
+                    />
+                  </div>
+
+                  <BuildingDefectsCard defects={reportData.building.defects} />
                 </div>
               ) : null}
 
               {activeEvidenceTab === "context" ? (
-                <div className="mt-5 grid gap-3 md:grid-cols-2">
-                  {evidenceModules.context.map((module) => (
-                    <StructuredModuleCard key={module.id} module={module} />
-                  ))}
+                <div className="mt-5 space-y-5">
+                  <div className="grid gap-3 lg:grid-cols-[minmax(0,1.08fr)_minmax(0,0.92fr)]">
+                    <LocationMapCard property={property} reportData={reportData} />
+                    <div className="grid gap-3 content-start">
+                      <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                        <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                          Best local strength
+                        </div>
+                        <p className="mt-3 text-base leading-7 text-gray-900">
+                          {reportData.location.bestLocalStrength}
+                        </p>
+                      </div>
+                      <div className="rounded-[26px] border border-amber-200 bg-amber-50/70 p-5">
+                        <div className="text-[11px] uppercase tracking-[0.24em] text-amber-800/70">
+                          Main tradeoff
+                        </div>
+                        <p className="mt-3 text-base leading-7 text-amber-950">
+                          {reportData.location.biggestLocalTradeoff}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                    <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                      Daily access
+                    </div>
+                    <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-6">
+                      {reportData.location.dailyLife
+                        .filter((item) =>
+                          ["Bus", "Train", "Metro", "Parks", "Retail street", "Shopping mall"].includes(item.label),
+                        )
+                        .map((item) => (
+                          <PlanningSummaryChip key={item.label} label={item.label} value={item.value} />
+                        ))}
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 lg:grid-cols-2">
+                    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Schools
+                      </div>
+                      <div className="mt-4 space-y-3">
+                        {reportData.location.schools.map((school) => (
+                          <div key={school.name} className="rounded-[22px] border border-gray-200 bg-[#fffdf8] p-4">
+                            <div className="flex items-start justify-between gap-3">
+                              <div>
+                                <div className="text-sm font-medium leading-6 text-gray-950">{school.name}</div>
+                                <div className="mt-1 text-xs uppercase tracking-[0.18em] text-gray-400">
+                                  {school.distance}
+                                </div>
+                              </div>
+                              <div className="rounded-full border border-gray-200 bg-white px-3 py-1 text-xs font-medium text-gray-700">
+                                {school.ranking}
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => handleWorkspacePrompt("How good are the nearby schools for this property?")}
+                          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:text-gray-950"
+                        >
+                          Ask Brick AI
+                          <MessageCircle className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Safety
+                      </div>
+                      <div className="mt-4 grid gap-3 md:grid-cols-3">
+                        <PlanningSummaryChip label="Crime rate" value={reportData.location.safety.crimeRate} />
+                        <PlanningSummaryChip label="After dark" value={reportData.location.safety.dayNightFeel} />
+                        <PlanningSummaryChip label="Emergency access" value={reportData.location.safety.emergencyAccess} />
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-3 lg:grid-cols-2">
+                    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Street feel
+                      </div>
+                      <div className="mt-4 grid gap-3 md:grid-cols-2">
+                        {reportData.location.streetFeel.map((item) => (
+                          <div key={item.label} className="rounded-[18px] border border-gray-200 bg-[#fffdf8] px-3 py-3">
+                            <div className="text-xs uppercase tracking-[0.18em] text-gray-400">{item.label}</div>
+                            <div className="mt-1 text-sm leading-6 text-gray-700">{item.value}</div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                      <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                        Local hazards
+                      </div>
+                      <div className="mt-4 space-y-3">
+                        {reportData.location.localHazards.map((item) => (
+                          <div key={item.label} className="rounded-[18px] border border-amber-200 bg-amber-50/60 px-3 py-3">
+                            <div className="text-xs uppercase tracking-[0.18em] text-amber-800/70">{item.label}</div>
+                            <div className="mt-1 text-sm leading-6 text-amber-950">{item.value}</div>
+                          </div>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => handleWorkspacePrompt("What are the main local risks around flood, bushfire, and daily livability here?")}
+                          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:text-gray-950"
+                        >
+                          Ask Brick AI
+                          <MessageCircle className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                    </div>
+                  </div>
                 </div>
               ) : null}
 
               {activeEvidenceTab === "planning" ? (
                 <div className="mt-5 space-y-5">
-                  <EvidenceSummaryCard
-                    label="Planning posture"
-                    value={`${reportData.modules.planningConstraints.rows[0]?.value}. ${reportData.modules.planningConstraints.rows[1]?.value}. ${reportData.modules.planningConstraints.rows[2]?.value}.`}
-                    tone="caution"
-                  />
-                  <div className="grid gap-3 md:grid-cols-2">
-                    {evidenceModules.planning.map((module) => (
-                      <StructuredModuleCard key={module.id} module={module} />
-                    ))}
+                  <div className="grid gap-5 xl:grid-cols-[minmax(0,1.55fr)_minmax(340px,0.95fr)]">
+                    <div className="overflow-hidden rounded-[28px] border border-gray-200 bg-white">
+                      <div className="relative aspect-[16/11] overflow-hidden bg-[#f3efe8]">
+                        <div className="absolute inset-0 bg-[#f7f5f1]" />
+                        <div className="absolute inset-0 bg-[linear-gradient(0deg,rgba(255,255,255,0.65)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.65)_1px,transparent_1px)] bg-[size:64px_64px]" />
+                        <div className="absolute -left-[6%] top-[18%] h-[13%] w-[40%] rotate-[121deg] bg-white/95 shadow-[0_0_0_1px_rgba(209,213,219,0.34)]" />
+                        <div className="absolute left-[8%] top-[67%] h-[12%] w-[54%] rotate-[28deg] bg-white/95 shadow-[0_0_0_1px_rgba(209,213,219,0.34)]" />
+                        <div className="absolute left-[52%] top-[-7%] h-[16%] w-[44%] rotate-[31deg] bg-white/92 shadow-[0_0_0_1px_rgba(209,213,219,0.28)]" />
+                        <div className="absolute right-[-8%] top-[24%] h-[48%] w-[18%] rotate-[62deg] bg-white/92 shadow-[0_0_0_1px_rgba(209,213,219,0.28)]" />
+                        <div className="absolute left-[9%] top-[12%] h-[18%] w-[12%] rotate-[34deg] rounded-[8px] bg-[#e5e7eb]" />
+                        <div className="absolute left-[54%] top-[18%] h-[24%] w-[16%] rotate-[28deg] rounded-[10px] bg-[#e5e7eb]" />
+                        <div className="absolute left-[34%] top-[52%] h-[28%] w-[20%] rotate-[25deg] rounded-[10px] bg-[#e5e7eb]" />
+                        <div className="absolute right-[8%] top-[8%] h-[22%] w-[18%] rotate-[26deg] rounded-[10px] bg-[#e5e7eb]" />
+                        <div className="absolute left-[73%] top-[52%] h-[20%] w-[16%] rotate-[22deg] rounded-[10px] bg-[#e5e7eb]" />
+                        <div className="absolute inset-0 bg-gradient-to-t from-white/28 via-transparent to-white/18" />
+                        <div className="absolute left-[24%] top-[16%] h-[48%] w-[46%] rotate-[34deg] rounded-[28px] border-[3px] border-[#5f12d5] bg-[#8b5cf6]/18 shadow-[0_0_0_999px_rgba(255,255,255,0.12)]" />
+                        <div className="absolute left-[42%] top-[39%] h-[23%] w-[17%] rotate-[34deg] rounded-[10px] bg-[#6d28d9]/34" />
+                        <div className="absolute left-5 top-5 flex flex-wrap gap-2">
+                          <span className="rounded-full border border-[#5f12d5]/18 bg-white/92 px-3 py-1.5 text-xs font-medium text-[#4c1d95] shadow-sm">
+                            {reportData.planning.site.landArea}
+                          </span>
+                          <span className="rounded-full border border-white/70 bg-white/92 px-3 py-1.5 text-xs font-medium text-gray-700 shadow-sm">
+                            {reportData.planning.controls[0]?.value ?? "-"}
+                          </span>
+                        </div>
+                      </div>
+                      <div className="border-t border-gray-200 px-5 py-4 md:px-6">
+                        <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                          Property boundary & land potential
+                        </div>
+                        <p className="mt-2 text-sm leading-6 text-gray-700">
+                          {reportData.planning.landPotentialSummary}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="rounded-[28px] border border-gray-200 bg-white p-5 md:p-6">
+                      <div className="flex flex-wrap items-start justify-between gap-4">
+                        <div>
+                          <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                            Land summary
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleWorkspacePrompt("Explain the land and planning outlook for this property.")}
+                          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:text-gray-950"
+                        >
+                          Ask Brick AI
+                          <MessageCircle className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <div className="mt-5 grid gap-3 sm:grid-cols-2">
+                        <PlanningIconChip
+                          icon={<Trees className="h-3.5 w-3.5" />}
+                          label="Land value"
+                          value={reportData.planning.landValueEstimate}
+                        />
+                        <PlanningIconChip
+                          icon={<Ruler className="h-3.5 w-3.5" />}
+                          label="Subdivision"
+                          value={reportData.planning.subdivisionPotential}
+                        />
+                        <PlanningIconChip
+                          icon={<Layers3 className="h-3.5 w-3.5" />}
+                          label="Zone"
+                          value={reportData.planning.controls[0]?.value ?? "-"}
+                        />
+                        <PlanningIconChip
+                          icon={<Home className="h-3.5 w-3.5" />}
+                          label="Land use"
+                          value={reportData.planning.controls[1]?.value ?? "-"}
+                        />
+                        <PlanningIconChip
+                          icon={<Building2 className="h-3.5 w-3.5" />}
+                          label="Council"
+                          value={reportData.planning.controls[2]?.value ?? "-"}
+                        />
+                        <PlanningIconChip
+                          icon={<ArrowUpRight className="h-3.5 w-3.5" />}
+                          label="Max height"
+                          value={reportData.planning.controls[3]?.value ?? "-"}
+                        />
+                      </div>
+                      <div className="mt-5 border-t border-gray-200 pt-5">
+                        <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                          Site traits
+                        </div>
+                        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                          <PlanningIconChip icon={<Layers3 className="h-3.5 w-3.5" />} label="Shape" value={reportData.planning.site.shape} />
+                          <PlanningIconChip icon={<Home className="h-3.5 w-3.5" />} label="Corner lot" value={reportData.planning.site.cornerLot} />
+                          <PlanningIconChip icon={<ArrowUpRight className="h-3.5 w-3.5" />} label="Slope" value={reportData.planning.site.slopeElevation} />
+                          <PlanningIconChip icon={<ShieldAlert className="h-3.5 w-3.5" />} label="Easement" value={reportData.planning.site.easementImpact} />
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="grid gap-5 xl:grid-cols-[minmax(0,0.78fr)_minmax(0,1.22fr)]">
+                    <div>
+                      <div className="rounded-[26px] border border-gray-200 bg-white p-5 md:p-6">
+                        <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                          Subdivision
+                        </div>
+                        <div className="mt-3 flex flex-wrap items-center gap-3">
+                          <div className={`rounded-full border px-4 py-1.5 text-sm font-medium ${getSubdivisionToneClasses(reportData.planning.subdivisionPotential)}`}>
+                            {reportData.planning.subdivisionPotential}
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleWorkspacePrompt("Can this property be subdivided and what could block it?")}
+                            className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:text-gray-950"
+                          >
+                            Ask Brick AI
+                            <MessageCircle className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                        <p className="mt-3 text-sm leading-6 text-gray-700">
+                          {reportData.planning.subdivision.summary}
+                        </p>
+                        <p className="mt-3 text-xs leading-5 text-gray-500">
+                          AI estimate only. This is directional support, not a planner or council guarantee.
+                        </p>
+                        <div className="mt-4 space-y-3">
+                          {reportData.planning.subdivision.evidence.map((item) => (
+                            <div
+                              key={item}
+                              className="rounded-[18px] border border-amber-200 bg-amber-50/60 px-3 py-3 text-sm leading-6 text-amber-950"
+                            >
+                              {item}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="rounded-[26px] border border-gray-200 bg-white p-5">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <div className="text-[11px] uppercase tracking-[0.24em] text-gray-400">
+                            Land & planning rules
+                          </div>
+                          <p className="mt-2 text-sm leading-6 text-gray-600">
+                            Evidence behind the land score and subdivision stance.
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleWorkspacePrompt("Explain the planning rules and what they mean for this property.")}
+                          className="inline-flex items-center gap-2 rounded-full border border-gray-200 bg-white px-3 py-1.5 text-xs font-medium text-gray-700 transition hover:border-gray-300 hover:text-gray-950"
+                        >
+                          Ask Brick AI
+                          <MessageCircle className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
+                      <div className="mt-4 grid gap-3 md:grid-cols-2">
+                        {reportData.planning.controls
+                          .filter((control) =>
+                            ["FSR", "Minimum lot size", "Setbacks", "Easement"].includes(control.label),
+                          )
+                          .map((control) => (
+                          <div
+                            key={control.label}
+                            className="rounded-[20px] border border-gray-200 bg-[#fffdf8] p-4"
+                          >
+                            <div className="flex items-start justify-between gap-3">
+                              <div className="flex items-center gap-2 text-gray-500">
+                                <span>{getPlanningControlIcon(control.label)}</span>
+                                <div className="text-[11px] uppercase tracking-[0.22em] text-gray-400">
+                                  {control.label}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                title={control.explainer}
+                                className="inline-flex h-6 w-6 items-center justify-center rounded-full border border-gray-200 bg-white text-gray-500 transition hover:text-gray-900"
+                                aria-label={`Explain ${control.label}`}
+                              >
+                                <Info className="h-3.5 w-3.5" />
+                              </button>
+                            </div>
+                            <p className="mt-3 text-sm font-medium leading-6 text-gray-900">
+                              {control.value}
+                            </p>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
                   </div>
                 </div>
               ) : null}
