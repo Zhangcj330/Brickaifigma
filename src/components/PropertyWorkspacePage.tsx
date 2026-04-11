@@ -52,6 +52,13 @@ import {
   getLifecycleStageMeta,
   type PropertyLifecycleStage,
 } from "@/src/data/property-state-machine";
+import {
+  createInteraction,
+  createSession,
+  getSessionPath,
+  type Interaction,
+  waitForInteractionResult,
+} from "@/src/lib/brickai-agent-api";
 
 type WorkspaceAnswer = {
   shortAnswer: string;
@@ -65,7 +72,10 @@ type WorkspaceMessage = {
   role: "user" | "assistant";
   content: string;
   answer?: WorkspaceAnswer;
+  tone?: "default" | "loading" | "error";
 };
+
+const WORKSPACE_SESSION_STORAGE_PREFIX = "brickai-workspace-session:";
 
 const PROMPTS = [
   "Explain the main risk here",
@@ -196,6 +206,89 @@ function buildWorkspaceAnswer(property: ExploreProperty, prompt: string): Worksp
     ],
     nextChecks: getReportChecks(property),
   };
+}
+
+function buildWorkspaceApiAnswer(
+  property: ExploreProperty,
+  finalResponse: string,
+): WorkspaceAnswer {
+  return {
+    shortAnswer: finalResponse,
+    concerns: [
+      property.reason,
+      getBiggestCaution(property),
+    ],
+    unknowns: [
+      "The answer came from the live API, but the workspace still has no uploaded report or contract attached.",
+    ],
+    nextChecks: getReportChecks(property),
+  };
+}
+
+function buildWorkspaceErrorMessage(error: unknown) {
+  if (error instanceof Error) {
+    if (error.message.includes("Gemini is not configured")) {
+      return "The backend is online, but Gemini is not configured yet. Add the API key in `brickai-agent-api-design/backend/.env` and retry.";
+    }
+
+    return error.message;
+  }
+
+  return "Brick AI could not complete this property request.";
+}
+
+function buildInitialWorkspaceMessage(
+  property: ExploreProperty,
+  reportChecks: string[],
+): WorkspaceMessage {
+  return {
+    id: "assistant-initial",
+    role: "assistant",
+    tone: "default",
+    content:
+      "This workspace stays focused on one property. Use it to ask what matters, what is still unknown, and what should happen next before you go further.",
+    answer: {
+      shortAnswer:
+        "This workspace is for end-to-end support on one property, not general chat.",
+      concerns: [
+        property.reason,
+        getBiggestCaution(property),
+      ],
+      unknowns: [
+        "No report file or contract has been attached yet.",
+        "The current decision deck still needs evidence-backed updates.",
+      ],
+      nextChecks: reportChecks,
+    },
+  };
+}
+
+function mapInteractionsToWorkspaceMessages(
+  property: ExploreProperty,
+  interactions: Interaction[],
+): WorkspaceMessage[] {
+  return interactions.flatMap((interaction) => {
+    const mapped: WorkspaceMessage[] = [
+      {
+        id: `${interaction.interaction_id}-user`,
+        role: "user",
+        content: interaction.user.content,
+        tone: "default",
+      },
+    ];
+
+    if (interaction.assistant?.content) {
+      mapped.push({
+        id: interaction.interaction_id,
+        role: "assistant",
+        content: interaction.assistant.content,
+        answer: buildWorkspaceApiAnswer(property, interaction.assistant.content),
+        tone: "default",
+      });
+    }
+
+    return mapped;
+  });
 }
 
 interface PropertyWorkspacePageProps {
@@ -736,28 +829,13 @@ export function PropertyWorkspacePage({
   const reportData = useMemo(() => getPropertyReportData(property), [property]);
   const reportChecks = reportData.proceed.checklist;
   const [isSaved, setIsSaved] = useState(property.id === "4");
-  const [messages, setMessages] = useState<WorkspaceMessage[]>([
-    {
-      id: "assistant-initial",
-      role: "assistant",
-      content:
-        "This workspace stays focused on one property. Use it to ask what matters, what is still unknown, and what should happen next before you go further.",
-      answer: {
-        shortAnswer:
-          "This workspace is for end-to-end support on one property, not general chat.",
-        concerns: [
-          property.reason,
-          getBiggestCaution(property),
-        ],
-        unknowns: [
-          "No report file or contract has been attached yet.",
-          "The current decision deck still needs evidence-backed updates.",
-        ],
-        nextChecks: reportChecks,
-      },
-    },
+  const [messages, setMessages] = useState<WorkspaceMessage[]>(() => [
+    buildInitialWorkspaceMessage(property, reportChecks),
   ]);
   const [input, setInput] = useState("");
+  const [workspaceSessionId, setWorkspaceSessionId] = useState<string | null>(null);
+  const [isSending, setIsSending] = useState(false);
+  const [hasHydratedSession, setHasHydratedSession] = useState(false);
   const [currentStageKey, setCurrentStageKey] = useState<PropertyLifecycleStage>(
     "shortlisted",
   );
@@ -769,6 +847,7 @@ export function PropertyWorkspacePage({
   const [activeEvidenceTab, setActiveEvidenceTab] = useState<EvidenceTabId>(() =>
     getDefaultEvidenceTab(reportData.workflow.lifecycleStage),
   );
+  const workspaceSessionStorageKey = `${WORKSPACE_SESSION_STORAGE_PREFIX}${property.id}`;
 
   const concernPoints = useMemo(
     () => reportData.decision.concerns.slice(0, 3),
@@ -835,25 +914,73 @@ export function PropertyWorkspacePage({
     [reportData],
   );
 
-  const handleSend = (rawText?: string) => {
+  const handleSend = async (rawText?: string) => {
     const text = (rawText ?? input).trim();
-    if (!text) return;
+    if (!text || isSending) return;
 
     const userMessage: WorkspaceMessage = {
       id: `${Date.now()}-user`,
       role: "user",
       content: text,
+      tone: "default",
     };
-    const answer = buildWorkspaceAnswer(property, text);
+    const pendingMessageId = `${Date.now()}-assistant-pending`;
     const assistantMessage: WorkspaceMessage = {
-      id: `${Date.now()}-assistant`,
+      id: pendingMessageId,
       role: "assistant",
-      content: answer.shortAnswer,
-      answer,
+      content: "Thinking through this property...",
+      tone: "loading",
     };
 
     setMessages((prev) => [...prev, userMessage, assistantMessage]);
     setInput("");
+    setIsSending(true);
+
+    try {
+      let activeSessionId = workspaceSessionId;
+
+      if (!activeSessionId) {
+        const session = await createSession(`Workspace: ${property.address}`);
+        activeSessionId = session.session_id;
+        setWorkspaceSessionId(activeSessionId);
+        window.sessionStorage.setItem(workspaceSessionStorageKey, activeSessionId);
+      }
+
+      const interaction = await createInteraction(activeSessionId, text);
+      const result = await waitForInteractionResult(interaction.interaction_id);
+      const answer = buildWorkspaceApiAnswer(
+        property,
+        result.final_response ?? "Brick AI returned an empty response.",
+      );
+
+      setMessages((prev) =>
+        prev.map((message) =>
+          message.id === pendingMessageId
+            ? {
+                id: interaction.interaction_id,
+                role: "assistant",
+                content: answer.shortAnswer,
+                answer,
+                tone: "default",
+              }
+            : message,
+        ),
+      );
+    } catch (error) {
+      setMessages((prev) =>
+        prev.map((message) =>
+          message.id === pendingMessageId
+            ? {
+                ...message,
+                content: buildWorkspaceErrorMessage(error),
+                tone: "error",
+              }
+            : message,
+        ),
+      );
+    } finally {
+      setIsSending(false);
+    }
   };
 
   const handleWorkspacePrompt = (prompt: string) => {
@@ -865,13 +992,47 @@ export function PropertyWorkspacePage({
   };
 
   useEffect(() => {
-    if (!initialMessage || bootstrappedInitialMessage.current) {
+    let isActive = true;
+
+    const storedSessionId = window.sessionStorage.getItem(workspaceSessionStorageKey);
+    if (!storedSessionId) {
+      setHasHydratedSession(true);
+      return () => {
+        isActive = false;
+      };
+    }
+
+    getSessionPath(storedSessionId)
+      .then((response) => {
+        if (!isActive) return;
+        setWorkspaceSessionId(response.session.session_id);
+        setMessages([
+          buildInitialWorkspaceMessage(property, reportChecks),
+          ...mapInteractionsToWorkspaceMessages(property, response.interactions),
+        ]);
+      })
+      .catch(() => {
+        window.sessionStorage.removeItem(workspaceSessionStorageKey);
+      })
+      .finally(() => {
+        if (isActive) {
+          setHasHydratedSession(true);
+        }
+      });
+
+    return () => {
+      isActive = false;
+    };
+  }, [property, reportChecks, workspaceSessionStorageKey]);
+
+  useEffect(() => {
+    if (!hasHydratedSession || !initialMessage || bootstrappedInitialMessage.current) {
       return;
     }
 
     bootstrappedInitialMessage.current = true;
-    handleSend(initialMessage);
-  }, [initialMessage]);
+    void handleSend(initialMessage);
+  }, [hasHydratedSession, initialMessage]);
 
   useEffect(() => {
     const currentStage =
@@ -2000,8 +2161,11 @@ export function PropertyWorkspacePage({
                   <button
                     key={prompt}
                     type="button"
-                    onClick={() => handleSend(prompt)}
-                    className="rounded-full border border-gray-200 bg-white/90 px-3 py-1.5 text-sm text-gray-700 transition hover:border-gray-300 hover:bg-white"
+                    disabled={isSending}
+                    onClick={() => {
+                      void handleSend(prompt);
+                    }}
+                    className="rounded-full border border-gray-200 bg-white/90 px-3 py-1.5 text-sm text-gray-700 transition hover:border-gray-300 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
                   >
                     {prompt}
                   </button>
@@ -2015,7 +2179,9 @@ export function PropertyWorkspacePage({
                     className={`rounded-[22px] border px-4 py-4 text-sm leading-6 ${
                       message.role === "user"
                         ? "border-gray-900 bg-gray-900 text-white"
-                        : "border-gray-200 bg-white text-gray-700"
+                        : message.tone === "error"
+                          ? "border-red-200 bg-red-50 text-red-800"
+                          : "border-gray-200 bg-white text-gray-700"
                     }`}
                   >
                     {message.role === "assistant" && message.answer ? (
@@ -2038,7 +2204,9 @@ export function PropertyWorkspacePage({
                         </div>
                       </div>
                     ) : (
-                      message.content
+                      <p className={message.tone === "loading" ? "animate-pulse" : ""}>
+                        {message.content}
+                      </p>
                     )}
                   </div>
                 ))}
@@ -2049,11 +2217,12 @@ export function PropertyWorkspacePage({
                   <MessageCircle className="h-4 w-4 text-gray-400" />
                   <input
                     value={input}
+                    disabled={isSending}
                     onChange={(event) => setInput(event.target.value)}
                     onKeyDown={(event) => {
-                      if (event.key === "Enter") {
+                      if (event.key === "Enter" && !isSending) {
                         event.preventDefault();
-                        handleSend();
+                        void handleSend();
                       }
                     }}
                     placeholder="Ask about this property, this report, or what to do next"
@@ -2061,8 +2230,11 @@ export function PropertyWorkspacePage({
                   />
                   <button
                     type="button"
-                    onClick={() => handleSend()}
-                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-950 text-white transition hover:bg-black"
+                    disabled={isSending || !input.trim()}
+                    onClick={() => {
+                      void handleSend();
+                    }}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gray-950 text-white transition hover:bg-black disabled:cursor-not-allowed disabled:bg-gray-300"
                     aria-label="Send workspace message"
                   >
                     <Send className="h-4 w-4" />
