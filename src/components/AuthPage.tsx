@@ -4,6 +4,7 @@ import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Label } from './ui/label';
 import { Separator } from './ui/separator';
+import { setMockAuthenticated } from '@/src/lib/mock-auth';
 
 const logoImage = "/brickAI_logo_transparent.png";
 
@@ -11,9 +12,10 @@ type AuthMode = 'signin' | 'signup';
 
 interface AuthPageProps {
   onBack: () => void;
+  onSuccess: () => void;
 }
 
-export function AuthPage({ onBack }: AuthPageProps) {
+export function AuthPage({ onBack, onSuccess }: AuthPageProps) {
   const [mode, setMode] = useState<AuthMode>('signin');
   const [showPassword, setShowPassword] = useState(false);
   const [formData, setFormData] = useState({
@@ -25,7 +27,9 @@ export function AuthPage({ onBack }: AuthPageProps) {
 
   const handleSubmit = (e: FormEvent) => {
     e.preventDefault();
+    setMockAuthenticated(true);
     console.log('Auth submit:', mode, formData);
+    onSuccess();
   };
 
   const handleInputChange = (field: string, value: string) => {

@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { 
   User, Mail, Phone, MapPin, Key, Shield, Bell, Heart, Search, 
-  DollarSign, Calendar, Settings, Download, Trash2, CreditCard,
+  DollarSign, Calendar, Settings, Trash2, CreditCard,
   Home, TrendingUp, CheckCircle, XCircle, Clock, Edit2, Plus,
-  ArrowLeft, Camera, Globe, Link as LinkIcon, ChevronRight
+  Camera, Globe, Link as LinkIcon, ChevronRight
 } from 'lucide-react';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
@@ -14,14 +14,9 @@ import { Separator } from './ui/separator';
 import { Badge } from './ui/badge';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from './ui/select';
 import { Slider } from './ui/slider';
+import { AppNavigator } from './AppNavigator';
 
-const logoImage = "/brickAI_logo_transparent.png";
-
-interface ProfilePageProps {
-  onBack: () => void;
-}
-
-export function ProfilePage({ onBack }: ProfilePageProps) {
+export function ProfilePage() {
   const [activeTab, setActiveTab] = useState('profile');
 
   // Mock user data
@@ -39,31 +34,12 @@ export function ProfilePage({ onBack }: ProfilePageProps) {
 
   return (
     <div className="relative z-10 min-h-screen">
-      {/* Header */}
-      <header className="sticky top-0 z-50 border-b border-gray-200 bg-white/80 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-6">
-          <div className="flex items-center gap-4">
-            <button
-              onClick={onBack}
-              className="flex items-center gap-2 text-sm text-gray-600 transition hover:text-gray-900"
-            >
-              <ArrowLeft className="h-4 w-4" />
-              Back
-            </button>
-            <Separator orientation="vertical" className="h-6 bg-gray-200" />
-            <img src={logoImage} alt="Brick AI logo" className="h-20 w-auto" />
-          </div>
-          <Button
-            variant="outline"
-            className="rounded-xl border-gray-300 text-gray-900 hover:bg-gray-50"
-          >
-            <Download className="mr-2 h-4 w-4" />
-            Export Data
-          </Button>
+      <header className="px-4 py-5 md:px-7">
+        <div>
+          <AppNavigator />
         </div>
       </header>
 
-      {/* Main Content */}
       <main className="relative z-10 mx-auto max-w-7xl px-6 py-8">
         <div className="rounded-[32px] border border-white/70 bg-white/72 p-6 shadow-[0_24px_80px_-32px_rgba(15,23,42,0.18)] backdrop-blur-xl">
           <div className="flex gap-8">
@@ -1068,19 +1044,6 @@ export function ProfilePage({ onBack }: ProfilePageProps) {
                         </div>
                         <Switch defaultChecked />
                       </div>
-                    </div>
-
-                    <Separator className="bg-gray-200" />
-
-                    <div className="space-y-3">
-                      <Button variant="outline" className="w-full rounded-xl border-gray-300 text-gray-900 hover:bg-gray-50">
-                        <Download className="mr-2 h-4 w-4" />
-                        Download My Data (JSON)
-                      </Button>
-                      <Button variant="outline" className="w-full rounded-xl border-gray-300 text-gray-900 hover:bg-gray-50">
-                        <Download className="mr-2 h-4 w-4" />
-                        Download My Data (CSV)
-                      </Button>
                     </div>
                   </CardContent>
                 </Card>

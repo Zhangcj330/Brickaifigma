@@ -22,6 +22,10 @@ export default function App() {
     router.push("/chat");
   };
 
+  const navigateToDashboard = () => {
+    router.push("/dashboard");
+  };
+
   const navigateToAuth = () => {
     router.push("/auth");
   };
@@ -58,6 +62,12 @@ export default function App() {
               className="rounded-full border border-gray-300 px-4 py-1.5 text-gray-700 transition hover:border-gray-400 hover:text-gray-900"
             >
               Sign in
+            </button>
+            <button
+              onClick={navigateToDashboard}
+              className="rounded-full border border-gray-300 px-4 py-1.5 text-gray-700 transition hover:border-gray-400 hover:text-gray-900"
+            >
+              Dashboard
             </button>
             <button
               onClick={navigateToSwipe}
@@ -97,24 +107,22 @@ export default function App() {
         <section className="mx-auto mt-16 w-full max-w-3xl px-4">
           <div className="rounded-3xl border border-gray-200 bg-white/80 p-6 shadow-[0_20px_70px_-15px_rgba(0,0,0,0.1)] backdrop-blur-xl sm:p-8">
             <div className="flex flex-col gap-6">
-              {activeVariant.conversation.map(
-                (messageItem, index) => (
+              {activeVariant.conversation.map((messageItem, index) => (
+                <div
+                  key={index}
+                  className={`flex ${messageItem.role === "user" ? "justify-end" : "justify-start"}`}
+                >
                   <div
-                    key={index}
-                    className={`flex ${messageItem.role === "user" ? "justify-end" : "justify-start"}`}
+                    className={`max-w-[80%] rounded-2xl border px-4 py-3 text-sm leading-6 sm:text-base ${
+                      messageItem.role === "user"
+                        ? "border-gray-900 bg-gray-900 text-white"
+                        : "border-gray-200 bg-gray-50 text-gray-900"
+                    }`}
                   >
-                    <div
-                      className={`max-w-[80%] rounded-2xl border px-4 py-3 text-sm leading-6 sm:text-base ${
-                        messageItem.role === "user"
-                          ? "border-gray-900 bg-gray-900 text-white"
-                          : "border-gray-200 bg-gray-50 text-gray-900"
-                      }`}
-                    >
-                      {messageItem.content}
-                    </div>
+                    {messageItem.content}
                   </div>
-                ),
-              )}
+                </div>
+              ))}
             </div>
 
             <form
@@ -132,9 +140,7 @@ export default function App() {
                   id="landing-chat-input"
                   type="text"
                   value={message}
-                  onChange={(event) =>
-                    setMessage(event.target.value)
-                  }
+                  onChange={(event) => setMessage(event.target.value)}
                   placeholder={activeVariant.placeholder}
                   className="h-14 w-full bg-transparent pr-12 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none sm:text-base"
                   aria-label="Start your intelligent property conversation"
