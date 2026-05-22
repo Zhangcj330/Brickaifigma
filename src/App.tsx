@@ -38,6 +38,10 @@ export default function App() {
     router.push("/swipe");
   };
 
+  const navigateToFirstTimeBuyer = () => {
+    router.push("/first-time-buyer");
+  };
+
   return (
     <>
       <header className="relative z-10 border-b border-gray-200">
@@ -58,6 +62,12 @@ export default function App() {
               className="rounded-full border border-gray-300 px-4 py-1.5 text-gray-700 transition hover:border-gray-400 hover:text-gray-900"
             >
               Sign in
+            </button>
+            <button
+              onClick={navigateToFirstTimeBuyer}
+              className="rounded-full border border-emerald-300 bg-emerald-50 px-4 py-1.5 text-emerald-700 transition hover:border-emerald-400 hover:text-emerald-800"
+            >
+              First Home Buyer
             </button>
             <button
               onClick={navigateToSwipe}
